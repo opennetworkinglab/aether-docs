@@ -136,4 +136,4 @@ Community Guidelines
 --------------------
 
 This project follows the Linux Foundation's `Code of Conduct
-<https://docs.linuxfoundation.org/lfx/mentorship/mentor-guide/code-of-conduct>`__.
+<https://lfprojects.org/policies/code-of-conduct/>`__.
