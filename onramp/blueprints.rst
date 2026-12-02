@@ -114,7 +114,7 @@ of ``vars/main.yml``:
       helm:
         local_charts: false
         chart_ref: oci://ghcr.io/omec-project/bess-upf
-        chart_version: 6.1.4
+        chart_version: 6.1.5
       values_file: "deps/5gc/roles/upf/templates/upf-5g-values.yaml"
       instances:
         default:
@@ -132,8 +132,11 @@ configuration, each UPF is assigned an address on the ``access`` and
 ``core`` networks (which default to the same subnets used by the
 ``default`` UPF), along with the IP address pool for UEs that the UPF
 serves. Additional instances can be added by following the same
-pattern, each with its own addresses and ``ue_ip_pool``; a UPF can
-also be attached to different networks, as described in
+pattern, each with its own addresses and ``ue_ip_pool``. Each UPF
+serves its pool on the DNN given by the instance's ``dnn`` field
+(``internet`` by default); set it when an instance serves a slice on
+another DNN. A UPF can also be attached to different networks, as
+described in
 :doc:`Network Details </onramp/network>`. To launch this second UPF,
 type:
 
@@ -917,7 +920,10 @@ availability check that runs before the gNB starts. These settings are
 available as optional overrides, with defaults inherited from the
 OCUDU gNB role. Change them only when you need to disable the check or
 point it at an image that is already mirrored into an airgapped
-environment.
+environment. By default, uninstalling the gNB also removes the probe
+image unless another container still references it or airgapped mode is
+enabled (without ``airgapped.allow_purge``); set
+``purge_probe_image: false`` to keep it.
 
 The ``network`` block of the ``ocudu`` section configures the gNB to
 run using the host network.

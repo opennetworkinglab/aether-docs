@@ -93,7 +93,7 @@ the list is not comprehensive.
      - SR-IOV resource pool name in `dpdk` mode.
    * - `core.upf.instances.<name>`
      - `default` (optional)
-     - UPFs, each with `access` and `core` (`{network, ip}`), `ue_ip_pool` and `mode`. `default` is the built-in UPF; every other instance is deployed by `5gc-upf-install`.
+     - UPFs, each with `access` and `core` (`{network, ip}`), `ue_ip_pool`, `dnn` (the DNN that pool serves, defaulting to `internet`) and `mode`. `default` is the built-in UPF; every other instance is deployed by `5gc-upf-install`.
    * - `core.standalone`
      - `true`
      - Core to run standalone with simapp-managed subscribers; set to
@@ -128,6 +128,9 @@ the list is not comprehensive.
    * - `ocudu.docker.preflight.probe_image`
      - `ghcr.io/omec-project/pod-init:rel-1.3.2`
      - Helper image used by the OCUDU Docker preflight to probe CPU availability inside Docker.
+   * - `ocudu.docker.preflight.purge_probe_image`
+     - `true`
+     - Remove the probe image on uninstall. Removal is skipped while any container still references the image, and in airgapped mode unless `airgapped.allow_purge` is set. Set to `false` when `probe_image` points at an image you manage yourself.
    * - `ocudu.servers[n].dpdk.enabled`
      - `false`
      - Enable per-node DPDK host preparation for OCUDU RU deployments.
@@ -154,7 +157,7 @@ the list is not comprehensive.
      - Skip gated `apt update` cache refreshes for offline or mirror-backed deployments.
    * - `airgapped.allow_purge`
      - `false`
-     - Permit playbooks to remove conflicting packages even in airgapped mode when a role supports that behavior.
+     - Permit playbooks to remove conflicting packages even in airgapped mode when a role supports that behavior. Also lets gNB and N3IWF uninstall remove the Docker CPU preflight probe image, which is otherwise kept for the next offline preflight.
    * - `*.helm.local_charts`
      - `false`
      - Loads Helm Charts from public repo; set to `true` to utilize

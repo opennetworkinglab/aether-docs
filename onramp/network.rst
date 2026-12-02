@@ -223,7 +223,7 @@ explained in subsequent sections, but for a summary, see the
         helm:
             local_charts: false  # set chart_ref to local path name if true
             chart_ref: oci://ghcr.io/omec-project/sd-core
-            chart_version: 6.1.4
+            chart_version: 6.1.5
         upf:
             mode: af_packet                    # Options: af_packet or dpdk
             instances:
@@ -309,8 +309,18 @@ fields, all optional:
 Each entry in ``core.upf.instances`` (keyed by name) has ``access`` and
 ``core`` (each ``{network, ip}``, defaulting to the network of the same
 name and the third address of its subnet), ``ue_ip_pool`` (required
-except for ``default``, which uses ``192.168.100.0/24``), and ``mode``
-(defaults to ``core.upf.mode``). The instance named ``default`` is the
+except for ``default``, which uses ``192.168.100.0/24``), ``dnn`` (the
+DNN that pool serves, defaulting to ``internet``), and ``mode``
+(defaults to ``core.upf.mode``). The UPF picks a UE address pool by
+the Network Instance the SMF sends, which is the session's DNN, so set
+``dnn`` when an instance serves a slice on another DNN. A ``dnn``
+follows TS 23.003 clause 9.1.1: a Network Identifier of at most 62
+characters, optionally followed by an Operator Identifier
+(``[nid<NID>.]mnc<MNC>.mcc<MCC>.gprs``). With the IMS profile
+(``core.ims.ue_ip_pool_ims`` set), the built-in UPF also serves the
+``ims`` DNN from that pool, so its own ``dnn`` must not name ``ims``
+(in any letter case, or with an Operator Identifier), and no
+``ue_ip_pool`` may overlap the IMS pool. The instance named ``default`` is the
 built-in UPF deployed with the Core and always exists. Every other
 instance is deployed as its own release by ``5gc-upf-install``; see
 the :doc:`Multiple UPFs </onramp/blueprints>` blueprint.
