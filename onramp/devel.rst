@@ -41,7 +41,7 @@ block of the ``core`` section of ``vars/main.yml`` to replace:
   helm:
     local_charts: false
     chart_ref: oci://ghcr.io/omec-project/sd-core
-    chart_version: 6.1.4
+    chart_version: 6.1.5
 
 with
 
@@ -50,17 +50,17 @@ with
   helm:
     local_charts: true
     chart_ref: "/home/ubuntu/aether/sdcore-helm-charts/sdcore-helm-charts"
-    chart_version: 6.1.4
+    chart_version: 6.1.5
 
 Note that variable ``core.helm.local_charts`` is a boolean, and in
-this example, the configured chart version stays ``chart_version: 6.1.4``.
+this example, the configured chart version stays ``chart_version: 6.1.5``.
 When ``local_charts`` is set to ``true``, ``chart_version`` is ignored by
 the playbook and the local chart contents are used directly.
 
 Finally, while there are situations that require modifying full Helm
 charts, it is also possibly to simply substitute an alternative values
 override file for an existing chart by changing the
-``core.values_file:`` variable in ``vars/main.yml``. (This is a
+``core.values_file:`` variable in ``vars/main.yml``. This is a
 standard practice when defining new blueprints, as discussed in
 :doc:`Other Blueprints </onramp/blueprints>`.
 

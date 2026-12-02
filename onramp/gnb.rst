@@ -82,7 +82,7 @@ interface name to substitute in the ``core`` section.
       helm:
          local_charts: false         # set chart_ref to local path name if true
          chart_ref: oci://ghcr.io/omec-project/sd-core
-         chart_version: 6.1.4
+         chart_version: 6.1.5
       upf:
          mode: af_packet                      # Options: af_packet or dpdk
          instances:
@@ -135,9 +135,10 @@ into the phone, select ``Network Settings > SIMs`` and create a new
 <fig-apn>`. The entry name (``TEST SIM`` in the example) is arbitrary
 and the MCC/MNC pair is set automatically based on the newly inserted
 SIM card. The important value is the APN, which is set to
-``internet``. This value corresponds to variable ``dnn`` (*Data
-Network Name*) defined in
-``deps/5gc/roles/core/templates/sdcore-5g-values.yaml``. Loosely
+``internet``. This value corresponds to the *Data Network Name*
+(DNN) of the subscribers provisioned with the Core, which is set by
+``core.upf.instances.default.dnn`` in ``vars/main.yml`` (``internet``
+when not set). Loosely
 speaking, the role the APN plays in the mobile network is similar to
 the role an SSID plays in a WiFi network.
 
