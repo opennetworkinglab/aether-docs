@@ -74,7 +74,6 @@ interface name to substitute in the ``core`` section.
 .. code-block::
 
     core:
-      standalone: true                # set to false to manage device groups/slices manually via the SD-Core webui
       values_file: "deps/5gc/roles/core/templates/sdcore-5g-values.yaml"
       networks:
          access:
@@ -197,14 +196,11 @@ Aether supports multiple *Device Groups* and *Slices*, but the data
 entered here is purposely minimal; it's just enough to bring up and
 debug the installation. Over the lifetime of a running system,
 information about *Device Groups* and *Slices* (and the other
-abstractions they build upon) can instead be entered via the SD-Core
-webui. When you get to that point, Ansible variable ``standalone`` in
-``vars/main.yml`` (which corresponds to the override value assigned to
-``provision-network-slice`` in ``sdcore-5g-values.yaml``) should be set
-to ``false``. Doing so causes the ``device-groups`` and
-``network-slices`` blocks of ``sdcore-5g-values.yaml`` to be
-ignored. The ``subscribers`` block is always required to configure
-SD-Core.
+abstractions they build upon) can also be entered via the SD-Core
+webui. Simapp provisions the ``subscribers``, ``device-groups`` and
+``network-slices`` blocks of ``sdcore-5g-values.yaml`` each time the
+Core is installed; the ``subscribers`` block is always required to
+configure SD-Core.
 
 
 Bring Up Aether

@@ -215,7 +215,6 @@ explained in subsequent sections, but for a summary, see the
 .. code-block::
 
     core:
-        standalone: true  # set to false to manage device groups/slices manually via the SD-Core webui
         values_file: "deps/5gc/roles/core/templates/sdcore-5g-values.yaml"
         networks:
             access:

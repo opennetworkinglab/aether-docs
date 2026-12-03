@@ -98,10 +98,6 @@ the list is not comprehensive.
    * - `core.upf.instances.<name>`
      - `default` (optional)
      - UPFs, each with `access` and `core` (`{network, ip}`), `ue_ip_pool`, `dnn` (the DNN that pool serves, defaulting to `internet`) and `mode`. `default` is the built-in UPF; every other instance is deployed by `5gc-upf-install`.
-   * - `core.standalone`
-     - `true`
-     - Core to run standalone with simapp-managed subscribers; set to
-       `false` to manage device groups/slices via SD-Core webui.
    * - `core.amf.ip`
      - `"10.76.28.113"`
      - IP address of AMF; edit to match IP address assigned to the server's network interface.

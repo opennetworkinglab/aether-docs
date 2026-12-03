@@ -42,8 +42,8 @@ creating new blueprints.
 .. [#] Not all possible configurations of Aether require a
        blueprint. There are other ways to add variability, for
        example, by documenting simple ways to modify an existing
-       blueprint.  Disabling ``core.standalone`` and selecting an
-       alternative ``core.values_file`` are two common examples.
+       blueprint.  Selecting an alternative ``core.values_file`` is a
+       common example.
 
 Finally, because some blueprints include features that are not
 compatible with simple configurations like *Quick Start*, it is
@@ -99,9 +99,10 @@ You can also optionally install the monitoring subsystem.
    $ make 5gc-install
    $ make gnbsim-install
 
-Note that because ``main.yml`` sets ``core.standalone: "false"``, the
-Device Groups and Slices bound to SD-Core must be entered manually via
-the SD-Core webui rather than being provisioned automatically by simapp.
+Note that simapp provisions only the Device Groups and Slices of the
+Core values file; the additional Device Group and Slice that bind UEs
+to a second UPF are entered manually via the SD-Core webui, as
+described below.
 
 At this point you are ready to bring up additional UPFs and bind them
 to specific slices and devices. An example configuration that brings
@@ -1277,11 +1278,15 @@ Other settings, with their defaults, are documented in
 ``deps/ims/vars/main.yml``:
 
 * ``ims.mcc`` / ``ims.mnc``: The PLMN of the IMS domain
-  (``ims.mnc<MNC>.mcc<MCC>.3gppnetwork.org``). UEs derive their IMS
-  domain from their IMSI, so this must be a PLMN of the Core. Left
-  empty (the default), it is taken from the network slices of the
-  Core's simapp configuration; set both, as quoted strings, only when
-  the Core has more than one PLMN.
+  (``ims.mnc<MNC>.mcc<MCC>.3gppnetwork.org``, with a 2-digit MNC
+  padded to 3 digits by a leading 0, per TS 23.003 clause 13.2). UEs
+  derive their IMS domain from their IMSI, so this must be a PLMN of
+  the Core. Left empty (the default), it is taken from the network
+  slices of the Core's simapp configuration; set both, as quoted
+  strings, only when the Core has more than one PLMN. Either way, the
+  install checks the PLMN against those network slices, so a PLMN
+  configured only through the SD-Core webui must also be in the
+  ``network-slices`` block of the Core values file.
 
 * ``ims.dns.cluster_ip``: The fixed ClusterIP of the IMS DNS Service,
   which every IMS pod uses as its resolver. Left empty (the default),
@@ -1297,7 +1302,12 @@ Other settings, with their defaults, are documented in
   group holding them. A UE is thus defined once, for both the Core and
   the IMS. Alternatively, set ``from_simapp: false`` and list the
   ranges in ``ims.provisioning.subscribers``. Note that a changed key
-  is not updated in an existing subscriber.
+  is not updated in an existing subscriber. The IMS reads only the
+  values file, never the SD-Core webui: subscribers, Device Groups
+  (and their MSISDNs) or Slices added or changed through the webui
+  after the Core install are not seen. Make such changes in the Core
+  values file instead, or list the IMS subscribers explicitly with
+  ``from_simapp: false``.
 
 * ``ims.values``: Any other value of the ``ims`` chart (image tags,
   resources, and so on), merged over the ones the blueprint sets.
@@ -1418,8 +1428,8 @@ recommend the following guidelines.
   defined in component-specific configuration files (e.g., values
   override files), which can then be referenced by
   ``vars/main-<blueprint>.yml``. The exception is variables that
-  enable/disable a particular feature. Two good examples are
-  ``core.standalone`` and ``oai.simulation``.
+  enable/disable a particular feature. A good example is
+  ``oai.simulation``.
 
 * Keep blueprints narrow. One of their main values is to document (in
   code) how a particular feature is enabled and configured. Introduce
