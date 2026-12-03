@@ -316,8 +316,9 @@ the Network Instance the SMF sends, which is the session's DNN, so set
 ``dnn`` when an instance serves a slice on another DNN. A ``dnn``
 follows TS 23.003 clause 9.1.1: a Network Identifier of at most 62
 characters, optionally followed by an Operator Identifier
-(``[nid<NID>.]mnc<MNC>.mcc<MCC>.gprs``). With the IMS profile
-(``core.ims.ue_ip_pool_ims`` set), the built-in UPF also serves the
+(``[nid<NID>.]mnc<MNC>.mcc<MCC>.gprs``). With the :doc:`IMS
+</onramp/blueprints>` blueprint (``core.ims.ue_ip_pool_ims`` set), the
+built-in UPF also serves the
 ``ims`` DNN from that pool, so its own ``dnn`` must not name ``ims``
 (in any letter case, or with an Operator Identifier), and no
 ``ue_ip_pool`` may overlap the IMS pool. The instance named ``default`` is the

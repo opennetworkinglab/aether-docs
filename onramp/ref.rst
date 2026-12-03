@@ -65,6 +65,10 @@ repo.
    * - `N3IWF <https://docs.aetherproject.org/onramp/blueprints.html#non-3gpp-interworking-function>`__
      - `main-n3iwf.yml`
      - N3IWF connected to 5G Core to provide internet access to non-3GPP devices.
+   * - `IMS (VoNR) <https://docs.aetherproject.org/onramp/blueprints.html#ims-vonr>`__
+     - `main-ims.yml`
+     - IMS deployed in the Core's Kubernetes cluster, with the Core configured
+       to serve it (``ims`` DNN, P-CSCF address, and AF for call QoS).
 
 
 Ansible Variables
@@ -104,6 +108,12 @@ the list is not comprehensive.
    * - `core.amf.external_traffic_policy`
      - unset
      - Optional `externalTrafficPolicy` of the AMF N2 Service; `Cluster` or `Local`.
+   * - `core.ims.pcscf_ip`
+     - unset (`"10.76.28.113"` in `main-ims.yml`)
+     - Address of the node running the IMS P-CSCF and RTPengine; given to UEs by the SMF as their P-CSCF. Setting `core.ims` enables the IMS configuration of the Core values file.
+   * - `core.ims.ue_ip_pool_ims`
+     - unset (`192.168.200.0/24` in `main-ims.yml`)
+     - UE address pool of the `ims` DNN, served by the built-in UPF.
    * - `core.upf.mode`
      - `af_packet`
      - UPF datapath mode for instances that do not set their own; set to `dpdk` to enable the integrated SR-IOV/DPDK rendering in the core and additional-UPF templates.
@@ -152,9 +162,27 @@ the list is not comprehensive.
    * - `ocudu.servers[n].dpdk.isolated_cpus`
      - `3-23`
      - CPU range isolated for the DPDK gNB process on that host.
+   * - `ims.helm.chart_version`
+     - `0.0.3`
+     - Version of the published `ims` chart (`oci://ghcr.io/opennetworkinglab/ims`); ignored when `ims.helm.local_charts` is `true`.
+   * - `ims.mcc`, `ims.mnc`
+     - `""`
+     - PLMN of the IMS domain; empty takes the PLMN of the Core's network slices.
+   * - `ims.host_node`
+     - `""`
+     - Node (`kubernetes.io/hostname`) that runs the P-CSCF and RTPengine on a multi-node cluster.
+   * - `ims.dns.cluster_ip`
+     - `""`
+     - Fixed ClusterIP of the IMS DNS Service; empty keeps the previous one or picks a free address.
+   * - `ims.provisioning.enabled`
+     - `false` (`true` in `main-ims.yml`)
+     - Provision subscribers in PyHSS after install; by default (`ims.provisioning.from_simapp: true`) they are taken from the Core's simapp configuration.
+   * - `ims.values`
+     - `{}`
+     - Additional Helm values of the `ims` chart, merged over those set by the blueprint.
    * - `airgapped.enabled`
      - `false`
-     - Skip gated `apt update` cache refreshes for offline or mirror-backed deployments.
+     - Skip gated `apt update` cache refreshes for offline or mirror-backed deployments. Also makes the 5gc role install the MongoDB and Strimzi operators and the local-path-provisioner from local charts and manifests (see the `core.*.operator.*` rows below).
    * - `airgapped.allow_purge`
      - `false`
      - Permit playbooks to remove conflicting packages even in airgapped mode when a role supports that behavior. Also lets gNB and N3IWF uninstall remove the Docker CPU preflight probe image, which is otherwise kept for the next offline preflight.
@@ -174,12 +202,21 @@ the list is not comprehensive.
    * - `core.mongodb.operator.helm.chart_version`
      - `""` (latest)
      - Version of the MongoDB Controllers for Kubernetes operator chart.
+   * - `core.mongodb.operator.helm.local_chart`
+     - `/var/lib/aether-ops/helm-charts/mongodb-kubernetes/helm_chart`
+     - Airgapped mode only: directory of a local MongoDB operator chart, installed instead of the online one. The default path is used automatically when it exists.
    * - `core.mongodb.operator.lpp.version`
      - `v0.0.24`
      - local-path-provisioner version installed when the cluster has no default StorageClass.
+   * - `core.mongodb.operator.lpp.local_manifest`
+     - `/var/lib/aether-ops/local-path-storage.yaml`
+     - Airgapped mode only: local local-path-provisioner manifest, used for both install and uninstall; the install fails if it is needed and missing.
    * - `core.kafka.operator.helm.chart_version`
      - `0.49.1`
      - Version of the Strimzi Kafka operator chart.
+   * - `core.kafka.operator.helm.local_chart`
+     - `/var/lib/aether-ops/helm-charts/strimzi-kafka-operator/helm-charts/helm3/strimzi-kafka-operator`
+     - Airgapped mode only: directory of a local Strimzi operator chart, installed instead of the online one. The default path is used automatically when it exists.
    * - `proxy.enabled`
      - `false`
      - Enable HTTP proxy support for all deployment steps; set to `true`
@@ -236,6 +273,8 @@ substitute custom config files.
      - `deps/ocudu/roles/gNB/templates/gnb_dpdk_benetel.yaml`, plus DPDK host settings and RU companion config fragments under `deps/ocudu/roles/dpdk/templates/`
    * - `n3iwf.servers[0].conf_file`
      - `deps/n3iwf/roles/n3iwf/templates/n3iwf-default.yaml`
+   * - `ims.*` (all settings)
+     - `deps/ims/vars/main.yml`
    * - `ueransim.servers`
      - `deps/ueransim/config/custom-gnb.yaml`
    * -
@@ -418,6 +457,18 @@ other blueprints.)
    * - `n3iwf-uninstall`
      - Uninstall N3IWF.
 
+**IMS Blueprint**
+
+.. list-table::
+   :widths: 25 50
+
+   * - `aether-ims-install`
+     - Install the IMS in namespace `ims` (alias of `ims-install`); assumes Core already deployed with `core.ims` set.
+   * - `aether-ims-uninstall`
+     - Uninstall the IMS and delete namespace `ims`, including the PyHSS subscriber database (alias of `ims-uninstall`).
+   * - `ims-reset`
+     - Uninstall and reinstall the IMS.
+
 **Multi-UPF Blueprint**
 
 .. list-table::
@@ -465,6 +516,11 @@ do not need to be modified for an initial deployment of a blueprint.
      - Assigned (by the Core) to UEs connecting to Aether. When
        multiple UPFs are deployed—in addition to the ``default``
        instance—each is assigned its own ``ue_ip_pool`` subnet.
+   * - `192.168.200.0/24`
+     - ``core.ims.ue_ip_pool_ims``
+     - IMS blueprint only. Assigned (by the Core) to UEs on the ``ims``
+       DNN, served by the ``default`` UPF; must not overlap any
+       ``ue_ip_pool``.
    * - `10.76.28.0/24`
      - N/A
      - Used throughout OnRamp documentation as an exemplar for the
