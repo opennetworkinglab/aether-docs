@@ -200,7 +200,7 @@ the list is not comprehensive.
      - Version of the MongoDB Controllers for Kubernetes operator chart.
    * - `core.mongodb.operator.helm.local_chart`
      - `/var/lib/aether-ops/helm-charts/mongodb-kubernetes/helm_chart`
-     - Airgapped mode only: directory of a local MongoDB operator chart, installed instead of the online one. The default path is used automatically when it exists.
+     - Airgapped mode only: directory of a local MongoDB operator chart, installed instead of the online one. The default path is used automatically when it exists; a path set explicitly must exist, or the install fails.
    * - `core.mongodb.operator.lpp.version`
      - `v0.0.24`
      - local-path-provisioner version installed when the cluster has no default StorageClass.
@@ -212,7 +212,7 @@ the list is not comprehensive.
      - Version of the Strimzi Kafka operator chart.
    * - `core.kafka.operator.helm.local_chart`
      - `/var/lib/aether-ops/helm-charts/strimzi-kafka-operator/helm-charts/helm3/strimzi-kafka-operator`
-     - Airgapped mode only: directory of a local Strimzi operator chart, installed instead of the online one. The default path is used automatically when it exists.
+     - Airgapped mode only: directory of a local Strimzi operator chart, installed instead of the online one. The default path is used automatically when it exists; a path set explicitly must exist, or the install fails.
    * - `proxy.enabled`
      - `false`
      - Enable HTTP proxy support for all deployment steps; set to `true`

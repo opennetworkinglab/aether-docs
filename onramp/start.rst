@@ -77,9 +77,11 @@ looks for them where the ``aether-ops`` bootstrap bundle stages them
 (``/var/lib/aether-ops/helm-charts/mongodb-kubernetes/helm_chart`` and
 ``/var/lib/aether-ops/helm-charts/strimzi-kafka-operator/helm-charts/helm3/strimzi-kafka-operator``),
 or at the paths set in ``core.mongodb.operator.helm.local_chart`` and
-``core.kafka.operator.helm.local_chart``. If a chart is not found, that
-operator is skipped, and the SD-Core install fails unless the operator
-and its CRDs are already present in the cluster. Likewise, when the
+``core.kafka.operator.helm.local_chart``. A path set in one of these
+variables must exist, or the operator install fails. When the variable
+is not set and no chart is found at the default path, that operator is
+skipped, and the SD-Core install fails unless the operator and its
+CRDs are already present in the cluster. Likewise, when the
 cluster has no default StorageClass, the local-path-provisioner is
 installed from a local manifest
 (``/var/lib/aether-ops/local-path-storage.yaml``, or

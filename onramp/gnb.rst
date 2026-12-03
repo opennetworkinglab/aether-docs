@@ -180,6 +180,15 @@ be part of the device-group:
        - "315010999912301"
        - "315010999912302"
        - "315010999912303"
+     msisdns:
+       - "msisdn-9000000001"
+       - "msisdn-9000000002"
+       - "msisdn-9000000003"
+
+The ``msisdns`` list, paired by position with ``imsis``, gives each
+device its phone number (MSISDN). The Core does not need it, but the
+:doc:`IMS </onramp/blueprints>` blueprint does: its install fails if a
+device in a device group of a slice has no MSISDN.
 
 The second block, ``network-slices``, sets various parameters
 associated with the *Slices* that connect device groups to

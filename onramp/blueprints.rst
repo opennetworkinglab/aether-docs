@@ -1305,7 +1305,15 @@ Other settings, with their defaults, are documented in
   (``/tmp/sdcore-5g-values.yaml`` on the master node): the IMSI ranges
   and keys of ``omec-sub-provision``, and the MSISDNs of the device
   group holding them. A UE is thus defined once, for both the Core and
-  the IMS. Alternatively, set ``from_simapp: false`` and list the
+  the IMS. Only IMSIs in a device group that a network slice serves
+  (``site-device-group``) are provisioned, and every such IMSI needs an
+  MSISDN, since the IMS also identifies a subscriber by its ``tel`` URI
+  (TS 23.003 clause 13.4): either a ``msisdns`` list paired by position
+  with ``imsis``, or ``msisdn-start`` alongside ``imsi-start`` and
+  ``imsi-end``. The install fails if one is missing. The default Core
+  values file gives every IMSI an MSISDN; keep doing so when you add
+  your own (see :doc:`Physical RAN </onramp/gnb>`).
+  Alternatively, set ``from_simapp: false`` and list the
   ranges in ``ims.provisioning.subscribers``. Note that a changed key
   is not updated in an existing subscriber. The IMS reads only the
   values file, never the SD-Core webui: subscribers, Device Groups
