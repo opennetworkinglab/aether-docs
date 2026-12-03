@@ -166,7 +166,7 @@ the list is not comprehensive.
      - PLMN of the IMS domain; empty takes the PLMN of the Core's network slices.
    * - `ims.host_node`
      - `""`
-     - Node (`kubernetes.io/hostname`) that runs the P-CSCF and RTPengine on a multi-node cluster. A worker node needs a route to `core.ims.ue_ip_pool_ims` via the master node, which OnRamp does not add.
+     - Node (`kubernetes.io/hostname`) that runs the P-CSCF and RTPengine on a multi-node cluster. A worker node needs a route to `core.ims.ue_ip_pool_ims` via the master node, which OnRamp does not add (this case has not been tested).
    * - `ims.dns.cluster_ip`
      - `""`
      - Fixed ClusterIP of the IMS DNS Service; empty keeps the previous one or picks a free address.

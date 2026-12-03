@@ -1225,6 +1225,11 @@ your ``vars/main.yml`` still references it.) With ``core.ims`` set:
    outside this cluster or without this blueprint, has not been tested
    and is not supported.
 
+   The blueprint has been tested on a single-node cluster, with VoNR
+   calls between two pairs of phones. Running the P-CSCF and
+   RTPengine on a worker node (``ims.host_node``, with the route to
+   the IMS pool described above) has not been tested.
+
 To deploy the IMS, first copy the vars file to ``main.yml``:
 
 .. code-block::
