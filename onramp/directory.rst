@@ -54,6 +54,7 @@ Helm Charts
  | https://atomix.github.io/charts.atomix.io
  | https://github.com/onosproject/sdran-helm-charts/pkgs/container/charts%2Fsd-ran
  | https://charts.rancher.io/
+ | https://github.com/opennetworkinglab/ims-helm-charts/pkgs/container/ims
 
 Docker Images
 
@@ -77,6 +78,7 @@ files for all the Helm Charts:
  | ROC: https://github.com/onosproject/roc-helm-charts
  | SD-RAN: https://github.com/onosproject/sdran-helm-charts
  | SD-Core: https://github.com/omec-project/sdcore-helm-charts
+ | IMS: https://github.com/opennetworkinglab/ims-helm-charts
 
 The CI pipeline for each subsystem is implemented as GitHub Actions in
 the respective repos. The approach is based on an earlier version

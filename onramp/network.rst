@@ -215,7 +215,6 @@ explained in subsequent sections, but for a summary, see the
 .. code-block::
 
     core:
-        standalone: true  # set to false to manage device groups/slices manually via the SD-Core webui
         values_file: "deps/5gc/roles/core/templates/sdcore-5g-values.yaml"
         networks:
             access:
@@ -287,7 +286,9 @@ fields, all optional:
      - ``host`` makes the server the gateway, at the subnet's first
        address: it creates a Macvlan interface named after the network,
        forwards between it and ``iface``, routes each UPF's UE pool to
-       that UPF, and masquerades the pools on the way out. An IP
+       that UPF, and masquerades the pools on the way out (the IMS
+       pool of the :doc:`IMS </onramp/blueprints>` blueprint is routed
+       but not masqueraded). An IP
        address names an external router instead, in which case OnRamp
        configures nothing on the host for this network.
    * - ``attach``
@@ -316,8 +317,9 @@ the Network Instance the SMF sends, which is the session's DNN, so set
 ``dnn`` when an instance serves a slice on another DNN. A ``dnn``
 follows TS 23.003 clause 9.1.1: a Network Identifier of at most 62
 characters, optionally followed by an Operator Identifier
-(``[nid<NID>.]mnc<MNC>.mcc<MCC>.gprs``). With the IMS profile
-(``core.ims.ue_ip_pool_ims`` set), the built-in UPF also serves the
+(``[nid<NID>.]mnc<MNC>.mcc<MCC>.gprs``). With the :doc:`IMS
+</onramp/blueprints>` blueprint (``core.ims.ue_ip_pool_ims`` set), the
+built-in UPF also serves the
 ``ims`` DNN from that pool, so its own ``dnn`` must not name ``ims``
 (in any letter case, or with an Operator Identifier), and no
 ``ue_ip_pool`` may overlap the IMS pool. The instance named ``default`` is the

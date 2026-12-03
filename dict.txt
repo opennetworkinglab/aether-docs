@@ -80,6 +80,7 @@ gNBs
 gNBsim
 gNMI
 gNodeB
+gc
 glommed
 gnbsim
 gui

@@ -70,10 +70,23 @@ that should not refresh upstream package indexes, set
 install targets. This tells OnRamp to skip the gated ``apt`` cache
 refreshes that would otherwise fail on disconnected hosts. In that
 mode, you are responsible for ensuring the required packages are
-already present or available from your local mirror. Note that the
-MongoDB and Strimzi operators are not installed in airgapped mode; the
-SD-Core install will fail unless the operators and their CRDs are
-already present in the cluster.
+already present or available from your local mirror. In airgapped
+mode, ``aether-5gc-install`` installs the MongoDB and Strimzi operators
+from local Helm charts rather than from their online repositories. It
+looks for them where the ``aether-ops`` bootstrap bundle stages them
+(``/var/lib/aether-ops/helm-charts/mongodb-kubernetes/helm_chart`` and
+``/var/lib/aether-ops/helm-charts/strimzi-kafka-operator/helm-charts/helm3/strimzi-kafka-operator``),
+or at the paths set in ``core.mongodb.operator.helm.local_chart`` and
+``core.kafka.operator.helm.local_chart``. A path set in one of these
+variables must exist, or the operator install fails. When the variable
+is not set and no chart is found at the default path, that operator is
+skipped, and the SD-Core install fails unless the operator and its
+CRDs are already present in the cluster. Likewise, when the
+cluster has no default StorageClass, the local-path-provisioner is
+installed from a local manifest
+(``/var/lib/aether-ops/local-path-storage.yaml``, or
+``core.mongodb.operator.lpp.local_manifest``), and the install fails if
+that file is missing.
 
 Once installed, displaying the Ansible version number should result in
 output similar to the following on Ubuntu 24.04. The exact patch
