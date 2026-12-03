@@ -1187,11 +1187,18 @@ your ``vars/main.yml`` still references it.) With ``core.ims`` set:
   address.
 
 * When ``core.ims.ue_ip_pool_ims`` is also set, simapp adds an ``ims``
-  DNN (QCI 5) to the subscriber IP domains, the built-in UPF serves
-  that DNN from the given pool, and the Core router role adds a route
-  to the pool through the UPF. See :doc:`Network Details
-  </onramp/network>` for the constraints this places on the other UPF
-  pools.
+  DNN (5QI 5, IMS signaling in TS 23.501 Table 5.7.4-1) to the
+  subscriber IP domains, and the built-in UPF serves that DNN from the
+  given pool. When the ``core`` network of the built-in UPF uses the
+  server as its gateway (``gateway: host``, the default), the Core
+  router role also routes the pool to that UPF. With an external
+  ``gateway``, OnRamp configures nothing on the host for that network,
+  so you must route the IMS pool to the built-in UPF's ``core``
+  address yourself, on the router through which the node running the
+  P-CSCF and RTPengine reaches the UEs; otherwise their replies cannot
+  reach the UEs. See :doc:`Network Details </onramp/network>` for
+  these gateway settings and for the constraints the IMS pool places
+  on the other UPF pools.
 
 * The Application Function (AF) of the 5G control plane is deployed.
   The P-CSCF calls it at
@@ -1215,6 +1222,7 @@ To deploy the IMS, first copy the vars file to ``main.yml``:
 
    $ cd vars
    $ cp main-ims.yml main.yml
+   $ cd ..
 
 The main differences from other blueprints are the ``core.ims`` block
 and the new ``ims`` section:
@@ -1284,7 +1292,8 @@ Other settings, with their defaults, are documented in
 * ``ims.values``: Any other value of the ``ims`` chart (image tags,
   resources, and so on), merged over the ones the blueprint sets.
 
-To deploy the IMS blueprint, run the following:
+To deploy the IMS blueprint, run the following from the main OnRamp
+directory:
 
 .. code-block::
 
