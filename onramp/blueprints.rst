@@ -1271,7 +1271,19 @@ Edit these settings as follows:
   DNN.
 
 * The AF is deployed by default. To deploy the Core without it, set
-  ``af.deploy: false`` in the Core values file.
+  ``deploy: false`` under ``config.af`` of the ``5g-control-plane``
+  section of the Core values file (a commented-out ``af`` block marks
+  the place):
+
+  .. code-block::
+
+     5g-control-plane:
+       config:
+         af:
+           deploy: false
+
+  Note that ``aether-ims-install`` needs the AF and fails without it,
+  so disable it only for a Core that serves no IMS.
 
 * ``ims.helm.chart_version`` selects the version of the published
   ``ims`` chart. To use a local copy of the chart instead (e.g., for
