@@ -75,6 +75,7 @@ ethernet
 femto
 fronthaul
 func
+gc
 gNB
 gNBs
 gNBsim
