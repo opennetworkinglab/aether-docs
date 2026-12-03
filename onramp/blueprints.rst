@@ -1189,14 +1189,22 @@ your ``vars/main.yml`` still references it.) With ``core.ims`` set:
 * When ``core.ims.ue_ip_pool_ims`` is also set, simapp adds an ``ims``
   DNN (5QI 5, IMS signaling in TS 23.501 Table 5.7.4-1) to the
   subscriber IP domains, and the built-in UPF serves that DNN from the
-  given pool. When the ``core`` network of the built-in UPF uses the
-  server as its gateway (``gateway: host``, the default), the Core
-  router role also routes the pool to that UPF. With an external
-  ``gateway``, OnRamp configures nothing on the host for that network,
-  so you must route the IMS pool to the built-in UPF's ``core``
-  address yourself, on the router through which the node running the
-  P-CSCF and RTPengine reaches the UEs; otherwise their replies cannot
-  reach the UEs. See :doc:`Network Details </onramp/network>` for
+  given pool. Unlike the other UE pools, the IMS pool is routed but
+  not masqueraded, since the P-CSCF and RTPengine must see the UEs'
+  own addresses. The node they run on therefore needs a route back to
+  the pool; otherwise their replies cannot reach the UEs. When the
+  ``core`` network of the built-in UPF uses the server as its gateway
+  (``gateway: host``, the default), the Core router role routes the
+  pool to that UPF on the master node only. If ``ims.host_node`` pins
+  the P-CSCF and RTPengine to a worker node, route the IMS pool via
+  the master node's address on that worker (e.g., ``sudo ip route
+  replace 192.168.200.0/24 via <master-ip>``, made persistent with
+  the worker's network configuration), or on the router through which
+  the worker reaches the master. With an external ``gateway``, OnRamp
+  configures nothing on the host for that network, so you must route
+  the IMS pool to the built-in UPF's ``core`` address yourself, on the
+  router through which the node running the P-CSCF and RTPengine
+  reaches the UEs. See :doc:`Network Details </onramp/network>` for
   these gateway settings and for the constraints the IMS pool places
   on the other UPF pools.
 
@@ -1249,7 +1257,9 @@ Edit these settings as follows:
 * ``core.ims.pcscf_ip`` is the address of the node that runs the
   P-CSCF and RTPengine. Both use the node's network, so that UEs reach
   them through the UPF. On a multi-node cluster, set ``ims.host_node``
-  to that node's ``kubernetes.io/hostname`` to pin them there.
+  to that node's ``kubernetes.io/hostname`` to pin them there; a
+  worker node also needs a route to the IMS pool via the master node
+  (see above).
 
 * ``core.ims.ue_ip_pool_ims`` is the UE address pool of the ``ims``
   DNN.

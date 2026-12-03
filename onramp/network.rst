@@ -287,7 +287,9 @@ fields, all optional:
      - ``host`` makes the server the gateway, at the subnet's first
        address: it creates a Macvlan interface named after the network,
        forwards between it and ``iface``, routes each UPF's UE pool to
-       that UPF, and masquerades the pools on the way out. An IP
+       that UPF, and masquerades the pools on the way out (the IMS
+       pool of the :doc:`IMS </onramp/blueprints>` blueprint is routed
+       but not masqueraded). An IP
        address names an external router instead, in which case OnRamp
        configures nothing on the host for this network.
    * - ``attach``
