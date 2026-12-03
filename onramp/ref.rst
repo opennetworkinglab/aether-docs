@@ -36,33 +36,33 @@ repo.
      - `main-gNB.yml`
      - Physical 5G small cell radio connected to 5G Core; demonstrated with
        MOSO CANOPY 5G indoor small cell.
-   * - `Multiple UPFs <https://docs.aetherproject.org/onramp/blueprints.html#multiple-upfs>`__
+   * - :ref:`Multiple UPFs <onramp/blueprints:Multiple UPFs>`
      - `main-upf.yml`
      - Instantiate multiple UPFs and bind them to distinct Slices.
-   * - `SD-RAN (RIC) <https://docs.aetherproject.org/onramp/blueprints.html#sd-ran-ric>`__
+   * - :ref:`SD-RAN (RIC) <onramp/blueprints:SD-RAN (RIC)>`
      - `main-sdran.yml`
      - SD-RAN (with RANSIM traffic) connected to 5G Core.
-   * - `UERANSIM <https://docs.aetherproject.org/onramp/blueprints.html#ueransim>`__
+   * - :ref:`UERANSIM <onramp/blueprints:UERANSIM>`
      - `main-ueransim.yml`
      - UERANSIM (with ``iperf`` traffic) connected to 5G Core.
-   * - `Physical eNB <https://docs.aetherproject.org/onramp/blueprints.html#physical-enbs>`__
+   * - :ref:`Physical eNB <onramp/blueprints:Physical eNBs>`
      - `main-eNB.yml`
      - Physical 4G small cell radio connected to 4G Core; demonstrated with
        Sercomm indoor small cell.
-   * - `SR-IOV/DPDK <https://docs.aetherproject.org/onramp/blueprints.html#enable-sr-iov-and-dpdk>`__
+   * - :ref:`SR-IOV/DPDK <onramp/blueprints:Enable SR-IOV and DPDK>`
      - `main-sriov.yml`
      - 5G Core with `core.upf.mode` set to `dpdk`, enabling SR-IOV and DPDK optimizations for the user plane.
-   * - `OAI 5G RAN <https://docs.aetherproject.org/onramp/blueprints.html#oai-5g-ran>`__
+   * - :ref:`OAI 5G RAN <onramp/blueprints:OAI 5G RAN>`
      - `main-oai.yml`
      - OAI software radio connected to 5G Core.
-   * - `srsRAN 5G <https://docs.aetherproject.org/onramp/blueprints.html#srsran-5g>`__
+   * - :ref:`srsRAN 5G <onramp/blueprints:srsRAN 5G>`
      - `main-srsran.yml`
      - srsRAN software radio connected to 5G Core.
-   * - `OCUDU <https://docs.aetherproject.org/onramp/blueprints.html#ocudu>`__
+   * - :ref:`OCUDU <onramp/blueprints:OCUDU>`
      - `main-ocudu.yml`
      - OCUDU software radio connected to 5G Core, with support for
        simulated UE, UHD-backed radios, and split 7.2 RU deployments.
-   * - `N3IWF <https://docs.aetherproject.org/onramp/blueprints.html#non-3gpp-interworking-function>`__
+   * - :ref:`N3IWF <onramp/blueprints:Non-3GPP Interworking Function>`
      - `main-n3iwf.yml`
      - N3IWF connected to 5G Core to provide internet access to non-3GPP devices.
    * - :ref:`IMS (VoNR) <onramp/blueprints:IMS (VoNR)>`
