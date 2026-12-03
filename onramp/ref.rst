@@ -65,7 +65,7 @@ repo.
    * - `N3IWF <https://docs.aetherproject.org/onramp/blueprints.html#non-3gpp-interworking-function>`__
      - `main-n3iwf.yml`
      - N3IWF connected to 5G Core to provide internet access to non-3GPP devices.
-   * - `IMS (VoNR) <https://docs.aetherproject.org/onramp/blueprints.html#ims-vonr>`__
+   * - :ref:`IMS (VoNR) <onramp/blueprints:IMS (VoNR)>`
      - `main-ims.yml`
      - IMS deployed in the Core's Kubernetes cluster, with the Core configured
        to serve it (``ims`` DNN, P-CSCF address, and AF for call QoS).
