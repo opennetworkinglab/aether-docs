@@ -1256,7 +1256,7 @@ and the new ``ims`` section:
      helm:
        local_charts: false
        chart_ref: oci://ghcr.io/opennetworkinglab/ims
-       chart_version: 0.0.3
+       chart_version: 0.0.4
 
 Edit these settings as follows:
 
