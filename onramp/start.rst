@@ -258,14 +258,6 @@ address is ``10.76.28.113`` on subnet ``10.76.28.0/24``.  We will use
 these three values as a running example throughout the guide, as a
 placeholder for your local details.
 
-.. admonition:: Troubleshooting Hint
-
-  Due to a limitation in gNBsim (the RAN emulator introduced later in
-  this section), it is necessary for your server to be configured with
-  IPv6 enabled (as the ``inet6`` line in the example output indicates
-  is the case for interface ``ens18``). If IPv6 is not enabled, the
-  emulated RAN will not successfully connect to the AMF.
-
 Note that ``vars/main.yml`` and ``hosts.ini`` are the only two files
 you need to modify for now, but there are additional config files that
 you may want to modify as we move beyond the Quick Start deployment.
@@ -513,7 +505,7 @@ of which has been saved in a timestamped file:
    bash-5.1# more gnbsim1-20230809T125702.log
    2023-08-09T19:57:05Z [INFO][GNBSIM][App] App Name: GNBSIM
    2023-08-09T19:57:05Z [INFO][GNBSIM][App] Setting log level to: info
-   2023-08-09T19:57:05Z [INFO][GNBSIM][GNodeB][gnb1] GNodeB IP:  GNodeB Port: 9487
+   2023-08-09T19:57:05Z [INFO][GNBSIM][GNodeB][gnb1] GNodeB IP: 172.20.0.2 GNodeB Port: 9487
    2023-08-09T19:57:05Z [INFO][GNBSIM][GNodeB][UserPlaneTransport] User Plane transport listening on: 172.20.0.2:2152
    2023-08-09T19:57:05Z [INFO][GNBSIM][GNodeB] Current range selector value: 63
    2023-08-09T19:57:05Z [INFO][GNBSIM][GNodeB] Current ID range start: 1056964608 end: 1073741823
@@ -525,9 +517,7 @@ of which has been saved in a timestamped file:
   If ``summary.log`` is empty, it means the emulation did not run due
   to a configuration error. To debug the problem, open a bash shell on
   the gNBsim container (as shown in the preceding example), and look
-  at ``gnbsim.log``. Output that includes ``failed to connect amf``
-  and ``err: address family not supported by protocol`` indicates that
-  your server does not have IPv6 enabled.
+  at ``gnbsim.log``.
 
 .. admonition:: Troubleshooting Hint
 
