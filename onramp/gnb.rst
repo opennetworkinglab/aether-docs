@@ -19,7 +19,7 @@ proprietary small cells (such as the MOSO CANOPY) and open source
 radios (such as OAI and srsRAN). This section works through the
 details of a specific end-to-end solution, where for simplicity, we
 pare the above list back to a single example for each item.  These
-should not be interpreted as the only possibility, where :doc:`Other
+should not be interpreted as the only possibility, where :doc:`Aether
 Blueprints </onramp/blueprints>` documents other options.
 
 Note also that our example relies on the availability of spectrum in
@@ -28,7 +28,7 @@ options are likely to be different in other countries.
 
 .. admonition:: Troubleshooting Hint
 
-  In addition to :doc:`Other Blueprints </onramp/blueprints>`, we are
+  In addition to :doc:`Aether Blueprints </onramp/blueprints>`, we are
   tracking community experience with different hardware in the
   ``#aether-onramp`` channel of the `Aether Workspace
   <https://aether5g-project.slack.com/>`__, with summaries of different
@@ -187,7 +187,7 @@ be part of the device-group:
 
 The ``msisdns`` list, paired by position with ``imsis``, gives each
 device its phone number (MSISDN). The Core does not need it, but the
-:doc:`IMS </onramp/blueprints>` blueprint does: its install fails if a
+:doc:`IMS </onramp/ims>` blueprint does: its install fails if a
 device in a device group of a slice has no MSISDN.
 
 The second block, ``network-slices``, sets various parameters

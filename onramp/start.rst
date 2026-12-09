@@ -19,7 +19,7 @@ in a VirtualBox VM), because the goal is to eventually scale a
 deployment and/or run Aether 24/7, OnRamp has been developed and
 tested on physical servers and server-based VMs. The latter includes
 Proxmox (see the example configuration shown in :numref:`Figure %s
-<fig-proxmox>`); AWS (specify an ``M7iFlex2xlarge`` instance); and CloudLab
+<fig-proxmox>`); AWS (specify an ``m7i-flex.2xlarge`` instance); and CloudLab
 (specify either a ``small-lan`` or ``single-pc-ubuntu`` instance).
 
 .. _fig-proxmox:
@@ -89,23 +89,23 @@ installed from a local manifest
 that file is missing.
 
 Once installed, displaying the Ansible version number should result in
-output similar to the following on Ubuntu 24.04. The exact patch
-version and Python build details may vary by package update. (Ubuntu
-22.04 ships an older Ansible package, but the same command should
-work.)
+output similar to the following on Ubuntu 26.04. The exact patch
+version and Python build details may vary by package update, and
+Ubuntu 22.04 and 24.04 ship older Ansible versions, so the output
+on those releases will differ.
 
 .. code-block::
 
    $ ansible --version
-   ansible [core 2.16.x]
+   ansible [core 2.20.1]
      config file = None
      configured module search path = ['~/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
      ansible python module location = /usr/lib/python3/dist-packages/ansible
      ansible collection location = ~/.ansible/collections:/usr/share/ansible/collections
      executable location = /usr/bin/ansible
-     python version = 3.12.x [GCC 13.x]
-     jinja version = 3.1.2
-     libyaml = True
+     python version = 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] (/usr/bin/python3)
+     jinja version = 3.1.6
+     pyyaml version = 6.0.3 (with libyaml v0.2.5)
 
 
 Download Aether OnRamp
@@ -118,6 +118,15 @@ server:
 
    $ git clone https://github.com/opennetworkinglab/aether-onramp.git
    $ cd aether-onramp
+
+OnRamp's playbooks also use a few Ansible collections (such as
+``community.docker`` and ``ansible.utils``), pinned in
+``requirements.yml``. Install them from the ``aether-onramp``
+directory:
+
+.. code-block::
+
+   $ ansible-galaxy collection install -r requirements.yml
 
 Taking a quick look at your ``aether-onramp`` directory, there are
 four things to note:

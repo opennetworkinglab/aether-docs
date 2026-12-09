@@ -287,7 +287,7 @@ fields, all optional:
        address: it creates a Macvlan interface named after the network,
        forwards between it and ``iface``, routes each UPF's UE pool to
        that UPF, and masquerades the pools on the way out (the IMS
-       pool of the :doc:`IMS </onramp/blueprints>` blueprint is routed
+       pool of the :doc:`IMS </onramp/ims>` blueprint is routed
        but not masqueraded). An IP
        address names an external router instead, in which case OnRamp
        configures nothing on the host for this network.
@@ -318,14 +318,14 @@ the Network Instance the SMF sends, which is the session's DNN, so set
 follows TS 23.003 clause 9.1.1: a Network Identifier of at most 62
 characters, optionally followed by an Operator Identifier
 (``[nid<NID>.]mnc<MNC>.mcc<MCC>.gprs``). With the :doc:`IMS
-</onramp/blueprints>` blueprint (``core.ims.ue_ip_pool_ims`` set), the
+</onramp/ims>` blueprint (``core.ims.ue_ip_pool_ims`` set), the
 built-in UPF also serves the
 ``ims`` DNN from that pool, so its own ``dnn`` must not name ``ims``
 (in any letter case, or with an Operator Identifier), and no
 ``ue_ip_pool`` may overlap the IMS pool. The instance named ``default`` is the
 built-in UPF deployed with the Core and always exists. Every other
 instance is deployed as its own release by ``5gc-upf-install``; see
-the :doc:`Multiple UPFs </onramp/blueprints>` blueprint.
+the :doc:`Multiple UPFs </onramp/upf>` blueprint.
 
 To put one side of the UPF on a different interface, name only what
 differs. For example, the following moves the core side to a second NIC
