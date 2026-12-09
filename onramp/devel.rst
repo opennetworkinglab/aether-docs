@@ -62,7 +62,7 @@ charts, it is also possibly to simply substitute an alternative values
 override file for an existing chart by changing the
 ``core.values_file:`` variable in ``vars/main.yml``. This is a
 standard practice when defining new blueprints, as discussed in
-:doc:`Other Blueprints </onramp/blueprints>`.
+:doc:`Blueprint Overview </onramp/blueprints>`.
 
 
 Local Container Images

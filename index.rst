@@ -19,11 +19,9 @@
    onramp/inspect
    onramp/scale
    onramp/network
-   onramp/gnbsim
-   onramp/gnb
+   onramp/n3subnet
    onramp/roc
    onramp/devel
-   onramp/blueprints
    onramp/testing
 
 .. toctree::
@@ -32,6 +30,19 @@
    :hidden:
    :glob:
 
+   onramp/blueprints
+   onramp/gnbsim
+   onramp/gnb
+   onramp/upf
+   onramp/sdran
+   onramp/ueransim
+   onramp/sriov
+   onramp/oai
+   onramp/srsran
+   onramp/ocudu
+   onramp/n3iwf
+   onramp/ims
+   onramp/enb
    onramp/ref
 
 .. toctree::
