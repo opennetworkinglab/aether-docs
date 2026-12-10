@@ -32,8 +32,8 @@
 
    onramp/blueprints
    onramp/emulated
-   onramp/gnb
    onramp/sdr
+   onramp/gnb
    onramp/ims
    onramp/sriov
    onramp/upf

@@ -1,4 +1,4 @@
-SD-RAN (RIC)
+SD-RAN (Near-RT RIC)
 ----------------------
 
 This blueprint runs SD-Core and SD-RAN's near real-time RIC in tandem,
