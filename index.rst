@@ -37,9 +37,7 @@
    onramp/sdran
    onramp/ueransim
    onramp/sriov
-   onramp/oai
-   onramp/srsran
-   onramp/ocudu
+   onramp/sdr
    onramp/n3iwf
    onramp/ims
    onramp/enb
