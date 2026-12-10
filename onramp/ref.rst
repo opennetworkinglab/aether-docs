@@ -159,7 +159,7 @@ the list is not comprehensive.
      - `3-23`
      - CPU range isolated for the DPDK gNB process on that host.
    * - `ims.helm.chart_version`
-     - `0.0.3`
+     - `0.0.5`
      - Version of the published `ims` chart (`oci://ghcr.io/opennetworkinglab/ims`); ignored when `ims.helm.local_charts` is `true`.
    * - `ims.mcc`, `ims.mnc`
      - `""`
@@ -173,6 +173,9 @@ the list is not comprehensive.
    * - `ims.provisioning.enabled`
      - `false` (`true` in `main-ims.yml`)
      - Provision subscribers in PyHSS after install; by default (`ims.provisioning.from_simapp: true`) they are taken from the Core's simapp configuration.
+   * - `ims.security_context`
+     - empty
+     - `securityContext` of every IMS container (chart 0.0.5 or later). Empty sets `appArmorProfile: {type: Unconfined}` when a node that can run the IMS is Ubuntu 26.04 or later (MySQL otherwise crash loops there); `{}` keeps the node's AppArmor profile; any other value is used as given.
    * - `ims.values`
      - `{}`
      - Additional Helm values of the `ims` chart, merged over those set by the blueprint.

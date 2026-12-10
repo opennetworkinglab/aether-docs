@@ -7,9 +7,12 @@ SD-Core on that cluster, and runs an emulated 5G workload against the
 5G Core. It assumes a modest server that meets the following
 requirements:
 
-* Haswell CPU (or newer), with at least 4 CPU cores (ideally 8) and
-  16GB RAM (ideally 32GB).
-* Clean install of Ubuntu 22.04, 24.04 or 26.04, with 5.15 (or later) kernel.
+* x86-64 CPU with AVX2 support (Intel Haswell or newer),
+  with at least 4 CPU cores (ideally 8) and 16GB RAM (ideally 32GB).
+  The UPF image is built for Haswell (``-march=haswell``) and fails with
+  an "illegal instruction" error on older CPUs.
+* Clean install of Ubuntu Server 22.04, 24.04 or 26.04, with the stock
+  Ubuntu kernel.
 
 For example, something like an Intel NUC is likely more than enough to get
 started.
@@ -56,13 +59,34 @@ the main implication being that it uses *systemd-networkd* rather than
 around this requirement, but be aware that doing so may impact the
 Ansible playbook for installing SD-Core.
 
-OnRamp depends on Ansible and a few other host-side tools. Install the
-required packages on your server as follows:
+OnRamp depends on Ansible (ansible-core 2.16 or newer) and a few other
+host-side tools. ``sshpass`` lets Ansible log in with the
+``ansible_password`` set in ``hosts.ini``; ``git`` and ``make`` are
+often already installed on Ubuntu Server, but listing them does no
+harm. On Ubuntu 24.04 and 26.04, install the required packages as
+follows:
 
 .. code-block::
 
    $ sudo apt update
    $ sudo apt install sshpass ansible make git
+
+On Ubuntu 22.04, the ``ansible`` package in the Ubuntu archive
+(ansible-core 2.10) is too old, so install Ansible from the Ansible
+PPA instead:
+
+.. code-block::
+
+   $ sudo add-apt-repository --yes --update ppa:ansible/ansible
+   $ sudo apt install sshpass ansible make git
+
+The Ansible packages above already include the Ansible collections
+OnRamp needs (listed in ``requirements.yml``). If one is missing,
+install them from Ansible Galaxy:
+
+.. code-block::
+
+   $ ansible-galaxy collection install -r requirements.yml
 
 If you are deploying in an offline environment or from a local mirror
 that should not refresh upstream package indexes, set

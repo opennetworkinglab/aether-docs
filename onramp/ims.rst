@@ -107,7 +107,7 @@ and the new ``ims`` section:
      helm:
        local_charts: false
        chart_ref: oci://ghcr.io/opennetworkinglab/ims
-       chart_version: 0.0.4
+       chart_version: 0.0.5
 
 Edit these settings as follows:
 
@@ -184,6 +184,29 @@ Other settings, with their defaults, are documented in
   after the Core install are not seen. Make such changes in the Core
   values file instead, or list the IMS subscribers explicitly with
   ``from_simapp: false``.
+
+* ``ims.security_context``: The ``securityContext`` of every IMS
+  container (chart 0.0.5 or later). Where the node's AppArmor keeps a
+  container from signaling its own processes (seen on Ubuntu 26.04
+  with containerd 2.3), MySQL crash loops with ``pkill: killing pid
+  ... failed: Permission denied`` and ``A mysqld process already
+  exists``, and PyHSS, the CSCFs and the SMSC fail with it. Left empty
+  (the default), the install runs the IMS containers unconfined by
+  AppArmor when a node that can run them (``ims.host_node``, or else
+  any node of the cluster) is Ubuntu 26.04 or later, which is the
+  same as setting:
+
+  .. code-block::
+
+     ims:
+       security_context:
+         appArmorProfile:
+           type: Unconfined
+
+  On other nodes, the containers are left as they are. Set it to
+  ``{}`` to keep the node's AppArmor profile everywhere; any other
+  value is used as given. To set it for a single component instead,
+  use ``ims.values.<component>.securityContext``.
 
 * ``ims.values``: Any other value of the ``ims`` chart (image tags,
   resources, and so on), merged over the ones the blueprint sets.
