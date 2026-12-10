@@ -2,7 +2,7 @@ Software Defined RANs
 ------------------------
 
 Aether can be paired with several open source, software-based 5G RAN
-stacks. Unlike the :doc:`Emulated RAN </onramp/gnbsim>` blueprints,
+stacks. Unlike the :doc:`Emulated RAN </onramp/emulated>` blueprints,
 which only generate workload for SD-Core, these blueprints deploy a
 full gNB implementation in software. Each can run in simulation mode
 (with a software UE) or drive a USRP software-defined radio to connect

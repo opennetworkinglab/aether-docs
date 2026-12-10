@@ -31,15 +31,14 @@
    :glob:
 
    onramp/blueprints
-   onramp/gnbsim
+   onramp/emulated
    onramp/gnb
-   onramp/upf
-   onramp/sdran
-   onramp/ueransim
-   onramp/sriov
    onramp/sdr
-   onramp/n3iwf
    onramp/ims
+   onramp/sriov
+   onramp/upf
+   onramp/n3iwf
+   onramp/sdran
    onramp/enb
    onramp/ref
 
