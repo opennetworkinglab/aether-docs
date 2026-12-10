@@ -80,13 +80,8 @@ PPA instead:
    $ sudo add-apt-repository --yes --update ppa:ansible/ansible
    $ sudo apt install sshpass ansible make git
 
-The Ansible packages above already include the Ansible collections
-OnRamp needs (listed in ``requirements.yml``). If one is missing,
-install them from Ansible Galaxy:
-
-.. code-block::
-
-   $ ansible-galaxy collection install -r requirements.yml
+The Ansible collections OnRamp needs are installed later, once you
+have cloned the OnRamp repository (see `Download Aether OnRamp`_).
 
 If you are deploying in an offline environment or from a local mirror
 that should not refresh upstream package indexes, set
