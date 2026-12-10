@@ -129,6 +129,16 @@ the UPF's ``bessd`` container will look something like this:
    192.168.250.0/24 dev core proto kernel scope link src 192.168.250.3
    192.168.252.0/24 dev access proto kernel scope link src 192.168.252.3
 
+The route to ``10.76.28.113`` via ``169.254.1.1`` (the pod's default
+gateway on ``eth0``) keeps traffic to the server's own address off the
+``access`` interface, even though that address falls within the
+``10.76.28.0/24`` RAN subnet. OnRamp adds it for the server's
+default-route address and, when it differs, for the ``ansible_host``
+address of the node in ``hosts.ini`` (its Kubernetes node IP). The
+node reaches its pods from that address, so without the second route
+the replies to it, such as those to the ``bessd`` liveness probe,
+would follow the RAN subnet route into the access network.
+
 The default route via ``192.168.250.1`` directs upstream packets to
 the Internet via the ``core`` interface, with a next hop of the
 ``core`` interface outside the UPF.  These packets then undergo source
@@ -222,7 +232,7 @@ explained in subsequent sections, but for a summary, see the
         helm:
             local_charts: false  # set chart_ref to local path name if true
             chart_ref: oci://ghcr.io/omec-project/sd-core
-            chart_version: 6.1.5
+            chart_version: 6.1.7
         upf:
             mode: af_packet                    # Options: af_packet or dpdk
             instances:

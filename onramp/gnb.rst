@@ -81,7 +81,7 @@ interface name to substitute in the ``core`` section.
       helm:
          local_charts: false         # set chart_ref to local path name if true
          chart_ref: oci://ghcr.io/omec-project/sd-core
-         chart_version: 6.1.5
+         chart_version: 6.1.7
       upf:
          mode: af_packet                      # Options: af_packet or dpdk
          instances:
