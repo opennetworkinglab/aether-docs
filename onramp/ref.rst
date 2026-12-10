@@ -29,7 +29,7 @@ repo.
    * - :doc:`Quick Start </onramp/start>`
      - `main-quickstart.yml`
      - Minimal configuration running in a single server or VM.
-   * - :doc:`Emulated RAN </onramp/gnbsim>`
+   * - :doc:`gNBsim </onramp/gnbsim>`
      - `main-gnbsim.yml`
      - Scalable 5G Control Plane workload from gNBsim directed at 5G Core.
    * - :doc:`Physical gNB </onramp/gnb>`

@@ -1,4 +1,4 @@
-Emulated RAN
+gNBsim
 ----------------
 
 gNBsim emulates a 5G RAN, generating (mostly) Control Plane traffic
