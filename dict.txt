@@ -107,6 +107,7 @@ kubeadm
 kubectl
 kustomization
 lifecycle
+liveness
 localhost
 loopback
 macvlan
