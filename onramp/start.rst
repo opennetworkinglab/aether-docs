@@ -36,10 +36,12 @@ Proxmox (see the example configuration shown in :numref:`Figure %s
 Prep Environment
 ~~~~~~~~~~~~~~~~~~~~~
 
-To install Aether OnRamp, you must be able able to run ``sudo`` without
-a password, and there should be no firewall running on the server. You can
-verify this is the case by executing the following, which should
-report ``Status: inactive``:
+To install Aether OnRamp, the Ansible user must be able to run
+``sudo``. Allowing ``sudo`` without a password is simplest; otherwise, set
+``ansible_sudo_pass`` for each node in ``hosts.ini`` (the commented
+examples in that file show how). There should also be no firewall
+running on the server. You can verify this is the case by executing
+the following, which should report ``Status: inactive``:
 
 .. code-block::
 
@@ -55,15 +57,20 @@ which you can verify by typing:
 
 Note that Aether assumes Ubuntu Server (as opposed to Ubuntu Desktop),
 the main implication being that it uses *systemd-networkd* rather than
-*Network Manager* to manage network settings. It is possible to work
-around this requirement, but be aware that doing so may impact the
-Ansible playbook for installing SD-Core.
+*Network Manager* to manage network settings. When an interface that
+carries a UPF network is managed by *systemd-networkd*, the SD-Core
+install declares the UPF's macvlan interfaces to *systemd-networkd* in
+drop-in configuration files, so they persist across reboots and network restarts. When
+it is not, the install falls back to creating those macvlan interfaces
+directly (through the ``aether-5gc-macvlan`` service) and prints a
+message saying so. This alternative works, but *systemd-networkd* is the
+tested configuration.
 
 OnRamp depends on Ansible (ansible-core 2.16 or newer) and a few other
-host-side tools. ``sshpass`` lets Ansible log in with the
-``ansible_password`` set in ``hosts.ini``; ``git`` and ``make`` are
-often already installed on Ubuntu Server, but listing them does no
-harm. On Ubuntu 24.04 and 26.04, install the required packages as
+host-side tools. ``sshpass`` is needed only when Ansible logs in with
+an ``ansible_password`` set in ``hosts.ini``, and is not used with
+SSH key-based login; ``git`` and ``make`` are often already installed
+on Ubuntu Server. Installing all four does no harm. On Ubuntu 24.04 and 26.04, install the required packages as
 follows:
 
 .. code-block::
