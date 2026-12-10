@@ -1,6 +1,11 @@
 srsRAN 5G
 --------------------
 
+.. note:: The srsRAN 5G project has continued as :doc:`OCUDU
+    </onramp/ocudu>`. This blueprint is retained for existing users,
+    but no new improvements are being made to it. New deployments
+    should use the :doc:`OCUDU </onramp/ocudu>` blueprint instead.
+
 Aether can be configured to work with the open source gNB from srsRAN.
 The blueprint supports the deployment of srsRAN in simulation mode, along
 with USRP radios or in 7.2 split (DPDK mode) to connect to radio units (RUs).

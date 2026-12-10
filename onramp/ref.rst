@@ -53,7 +53,8 @@ repo.
      - OAI software radio connected to 5G Core.
    * - :doc:`srsRAN 5G </onramp/srsran>`
      - `main-srsran.yml`
-     - srsRAN software radio connected to 5G Core.
+     - srsRAN software radio connected to 5G Core. Superseded by
+       OCUDU; no new improvements are being made to this blueprint.
    * - :doc:`OCUDU </onramp/ocudu>`
      - `main-ocudu.yml`
      - OCUDU software radio connected to 5G Core, with support for
