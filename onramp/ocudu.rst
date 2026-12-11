@@ -262,15 +262,25 @@ section:
 * Set ``core.amf.ip`` to the Core server's IP address on the network
   that the OCUDU machine can reach (``10.76.28.113`` in this
   example). The gNB connects to the AMF at this address (SCTP port
-  ``38412``), and it is also the next hop for the OCUDU machine's route
-  to the UPF.
+  ``38412``). With the default N3 setup, it is also the next hop for
+  the OCUDU machine's route to the UPF (see Step 2).
 
-* Leave ``core.networks.access.ran_subnet`` set to ``""`` if the OCUDU
-  machine is on the same L2 network as the Core server's default-route
-  interface; OnRamp then derives the RAN subnet from that interface.
-  If the OCUDU machine is on a different, routed subnet, set
-  ``ran_subnet`` to that subnet (e.g., ``"10.76.29.0/24"``) so the UPF
-  has a downlink route toward the gNB.
+* If the OCUDU machine is on the same L2 network as the Core server's
+  default-route interface (as in this example), leave
+  ``core.networks.access.ran_subnet`` set to ``""``. OnRamp then
+  derives the RAN subnet from that interface.
+
+* If the OCUDU machine is on a different, routed subnet, the default N3
+  setup does not work. That setup makes the Core server the gateway to
+  the UPF's isolated access subnet. The OCUDU machine cannot use an
+  off-link Core server as a next hop, so Linux rejects the route with
+  ``Nexthop has invalid gateway``. Instead, apply the :doc:`Override
+  Default N3 Subnet </onramp/n3subnet>` configuration. Set
+  ``core.networks.access.gateway`` to the Core server's router, put the
+  UPF's access address on the Core server's own subnet, and set
+  ``ran_subnet`` to the OCUDU machine's subnet (e.g.,
+  ``"10.76.29.0/24"``). Your routers then carry N3 traffic between the
+  two subnets.
 
 * Make sure the PLMN, TAC, and subscriber (IMSI/key) settings in
   ``core.values_file`` match the gNB configuration and the SIMs (or
@@ -294,16 +304,18 @@ Step 2: Connect the OCUDU Machine to the Core
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The gNB must reach the AMF (N2) at ``core.amf.ip`` and the UPF (N3).
-The UPF sits on the Core's access subnet, ``192.168.252.0/24`` by
-default (``core.networks.access.subnet``), with address
-``192.168.252.3``, and the Core server is the gateway to that subnet.
-The OCUDU machine therefore needs:
+With the default N3 setup, the UPF sits on the Core's access subnet,
+``192.168.252.0/24`` by default (``core.networks.access.subnet``), with
+address ``192.168.252.3``, and the Core server is the gateway to that
+subnet. The OCUDU machine therefore needs:
 
-* **A route to the UPF's access subnet via the Core server.** This is
-  the one piece of configuration that is always required. Skip it
-  only if the N3 gateway is an external router
-  (``core.networks.access.gateway`` set to the router's address),
-  which then forwards between the gNB and the UPF.
+* **A route to the UPF's access subnet via the Core server.** The
+  default N3 setup always requires this route. The Core server must
+  be directly reachable (same L2 network), because a route's next hop
+  must be on-link. Skip the route if you applied the :doc:`Override
+  Default N3 Subnet </onramp/n3subnet>` configuration in Step 1. The
+  UPF's access address is then on the Core server's subnet, and your
+  existing routers forward traffic between the gNB and the UPF.
 
 * **ARP and reverse-path-filter settings** that OnRamp applies to its
   own OCUDU nodes: ``net.ipv4.conf.all.arp_filter=1``,
@@ -361,8 +373,14 @@ machine's network configuration; with netplan, for example, add a
      - to: 192.168.252.0/24
        via: 10.76.28.113
 
+With the N3 subnet override, skip the ``ip route`` command and the
+``routes`` entry. ``make ocudu-router-install`` skips the route
+automatically in that case.
+
 Either way, confirm connectivity before starting the gNB:
-``ping 10.76.28.113`` (AMF) and ``ping 192.168.252.3`` (UPF).
+``ping 10.76.28.113`` (AMF) and ``ping 192.168.252.3`` (UPF). With the
+N3 subnet override, ping the UPF's
+``core.upf.instances.default.access.ip`` instead.
 
 Step 3: Build, Configure, and Run the gNB
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
