@@ -78,8 +78,10 @@ software, this blueprint pulls in the published images for both the
 gNB and UE, corresponding to variables
 ``docker.container.gnb_image`` and ``docker.container.ue_image``,
 respectively. If you plan to modify the OCUDU software, you will need
-to change these values accordingly. See the :doc:`Development Support
-</onramp/devel>` section for guidance.
+to change these values accordingly. See :ref:`RAN Development with
+OCUDU <ocudu-development>` for how to build a custom OCUDU image from
+modified source code using aether-docker-components and deploy it
+with OnRamp.
 
 The ``preflight`` block under ``ocudu.docker`` controls a Docker CPU
 availability check that runs before the gNB starts. These settings are
