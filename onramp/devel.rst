@@ -208,16 +208,23 @@ image name and tag that cannot be confused with the published images:
 This produces image ``<your-account>/ocudu:my-feature-v1``. Note the
 trailing ``/`` in ``DOCKER_REPOSITORY``; the Makefile concatenates
 ``DOCKER_REGISTRY``, ``DOCKER_REPOSITORY``, the target name, and
-``DOCKER_TAG`` verbatim. The Makefile also records your repository
-and the commit your branch pointed to at build time in the image's
-``org.ocudu.upstream.source`` and ``org.ocudu.upstream.commit``
-labels, which you can later use to confirm exactly which code is
-running:
+``DOCKER_TAG`` verbatim. The Makefile also records your repository,
+your ref, and the commit that ref pointed to on the remote when
+``make`` ran in the image's ``org.ocudu.upstream.source``,
+``org.ocudu.upstream.ref``, and ``org.ocudu.upstream.commit`` labels:
 
 .. code-block::
 
    $ docker inspect --format '{{ index .Config.Labels "org.ocudu.upstream.commit" }}' \
        <your-account>/ocudu:my-feature-v1
+
+Treat these labels as metadata about the remote ref, not as proof of
+the compiled revision. The Makefile looks up the commit with ``git
+ls-remote``, separately from the ``git clone`` inside the build. If
+Docker reused a cached clone layer (see the note below), the image
+can carry the label of a newer commit than the code it contains. The
+label only matches the compiled code when the clone step actually ran
+(i.e., it is not marked ``CACHED`` in the build output).
 
 Other build options are worth knowing about:
 
@@ -270,14 +277,28 @@ built on a different machine:
 asks Docker to pull the image only if it is not already present, so a
 locally built image is used as is, with no registry involved. Keep in
 mind, however, that ``make ocudu-gnb-stop`` (and therefore
-``make ocudu-gnb-uninstall``) *deletes* the configured gNB image from
-the node, unless OnRamp is running in airgapped mode. With this option,
-always stop the gNB **before** building the new image, as shown in
-the loop below; otherwise the next start will try (and fail) to pull
-an image that only existed locally.
+``make ocudu-gnb-uninstall``) *deletes* the image named by
+``gnb_image`` at the time it runs, unless OnRamp is running in
+airgapped mode. With this option, always stop the gNB **before**
+building the new image and before pointing ``gnb_image`` at it;
+otherwise the stop removes your new image and the next start tries
+(and fails) to pull an image that only existed locally. Likewise,
+``make ocudu-uesim-stop`` deletes the image named by ``ue_image``,
+which matters if you also build a custom UE image locally.
 
-In both cases, edit ``vars/main.yml`` so that the ``ocudu`` section
-references the new image:
+Whichever option you use, deploy the new image from the OnRamp
+directory in the following order. First, while ``vars/main.yml``
+still references the image that is currently running, stop the UE
+(in simulation mode) and the gNB:
+
+.. code-block::
+
+   $ make ocudu-uesim-stop
+   $ make ocudu-gnb-stop
+
+For Option B, build the new image on the OCUDU node now (Step 2).
+Then edit ``vars/main.yml`` so that the ``ocudu`` section references
+the new image:
 
 .. code-block::
 
@@ -287,13 +308,11 @@ references the new image:
          gnb_image: <your-account>/ocudu:my-feature-v1
          ue_image: aetherproject/srsran-ue:rel-1.1.0
 
-Then restart the gNB (and, in simulation mode, the UE so that it
-reattaches to the new gNB) from the OnRamp directory:
+Finally, start the gNB (and, in simulation mode, the UE so that it
+attaches to the new gNB):
 
 .. code-block::
 
-   $ make ocudu-uesim-stop
-   $ make ocudu-gnb-stop
    $ make ocudu-gnb-start
    $ make ocudu-uesim-start
 
@@ -311,7 +330,7 @@ Putting it together, a typical iteration looks like this:
    # 1. On your development machine: commit and push the OCUDU change
    $ git commit -am "my change" && git push fork my-feature
 
-   # 2. From the OnRamp directory: stop the running RAN
+   # 2. From the OnRamp directory, before touching vars/main.yml: stop the RAN
    $ make ocudu-uesim-stop
    $ make ocudu-gnb-stop
 
@@ -326,8 +345,11 @@ Putting it together, a typical iteration looks like this:
    $ make ocudu-uesim-start
 
 Using a new tag on every iteration (``-v1``, ``-v2``, ...) makes it
-obvious which build is running, and lets you roll back by simply
-pointing ``gnb_image`` at an earlier tag.
+obvious which build is running. With Option A, it also lets you roll
+back by simply pointing ``gnb_image`` at an earlier tag, which
+``ocudu-gnb-start`` pulls again from the registry. With Option B,
+the stop in step 2 deletes the previous tag from the node, so to
+roll back you have to rebuild that tag.
 
 Debugging the Running gNB
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
