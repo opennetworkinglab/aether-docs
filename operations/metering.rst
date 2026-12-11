@@ -35,4 +35,3 @@ Aether Supports three levels of QoS metering:
 These three levels of metering are depicted below:
 
 .. image:: images/qos-metering.svg
-

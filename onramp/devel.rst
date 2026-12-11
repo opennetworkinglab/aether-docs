@@ -151,6 +151,14 @@ blueprint with the published image, as described in :doc:`OCUDU
 working baseline makes it much easier to attribute any regression to
 your code changes.
 
+.. note::
+
+   If you prefer to build OCUDU locally and run the ``gnb`` binary
+   directly, without a container image, on a machine separate from
+   the Aether Core, see :ref:`Running OCUDU as a Host Process on a
+   Separate Machine <ocudu-host-process>`. That approach skips the
+   image build and deploy steps below.
+
 Step 1: Publish Your OCUDU Changes
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -460,8 +468,3 @@ alternative "specifications" into the running pods (in addition to
 installing new container images). This approach is described in the
 :doc:`Monitoring Development </developer/monitoring>` section, and
 implemented by the ``monitor-load`` role found in ``deps/amp/roles``.
-
-
-
-
-

@@ -216,3 +216,260 @@ The UE simulator is only supported when ``ocudu.simulation`` is set
 to ``true``; if you run ``ocudu-uesim-start`` with
 ``ocudu.simulation`` set to ``false``, the playbook aborts
 immediately with a ``Simulation is not enabled`` error message.
+
+.. _ocudu-host-process:
+
+Running OCUDU as a Host Process on a Separate Machine
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The steps above have OnRamp run the gNB (and, optionally, the simulated UE)
+as Docker containers. Some users instead build OCUDU from source and run
+the ``gnb`` binary directly on a machine that OnRamp does not deploy
+the gNB to, for example while developing or debugging the RAN. This
+section covers only what is specific to connecting such a gNB to an
+Aether Core that OnRamp deploys on a *different* machine. For
+everything about OCUDU itself, follow the official OCUDU
+documentation:
+
+* `Installation <https://docs.ocudu.org/user_manual/installation/>`__:
+  dependencies, build options, and optional realtime kernel.
+* `Running OCUDU <https://docs.ocudu.org/user_manual/running/>`__:
+  starting the gNB, privileges, and the ``ocudu_performance`` tuning
+  script.
+* `srsUE tutorial <https://docs.ocudu.org/tutorials/srsue/>`__:
+  running the srsRAN UE against the gNB over ZeroMQ.
+* `Configuration reference
+  <https://docs.ocudu.org/user_manual/config_reference/>`__: every gNB
+  configuration parameter.
+
+The rest of this section uses the following example topology.
+Substitute your own addresses throughout.
+
+* **Core server** (``10.76.28.113``): runs OnRamp, Kubernetes, and
+  SD-Core. This is the only machine listed under ``[master_nodes]``.
+
+* **OCUDU machine** (``10.76.28.115``): runs the OCUDU ``gnb``
+  process (and, in simulation mode, the srsRAN UE), connected to the
+  radio (USRP or RU) if there is one.
+
+Step 1: Deploy Kubernetes and SD-Core
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+On the Core server, start from the OCUDU blueprint's vars file
+(``cp vars/main-ocudu.yml vars/main.yml``) and edit the ``core``
+section:
+
+* Set ``core.amf.ip`` to the Core server's IP address on the network
+  that the OCUDU machine can reach (``10.76.28.113`` in this
+  example). The gNB connects to the AMF at this address (SCTP port
+  ``38412``). With the default N3 setup, it is also the next hop for
+  the OCUDU machine's route to the UPF (see Step 2).
+
+* If the OCUDU machine is on the same L2 network as the Core server's
+  default-route interface (as in this example), leave
+  ``core.networks.access.ran_subnet`` set to ``""``. OnRamp then
+  derives the RAN subnet from that interface.
+
+* If the OCUDU machine is on a different, routed subnet, the default N3
+  setup does not work. That setup makes the Core server the gateway to
+  the UPF's isolated access subnet. The OCUDU machine cannot use an
+  off-link Core server as a next hop, so Linux rejects the route with
+  ``Nexthop has invalid gateway``. Instead, apply the :doc:`Override
+  Default N3 Subnet </onramp/n3subnet>` configuration. Set
+  ``core.networks.access.gateway`` to the Core server's router, put the
+  UPF's access address on the Core server's own subnet, and set
+  ``ran_subnet`` to the OCUDU machine's subnet (e.g.,
+  ``"10.76.29.0/24"``). Your routers then carry N3 traffic between the
+  two subnets.
+
+* Make sure the PLMN, TAC, and subscriber (IMSI/key) settings in
+  ``core.values_file`` match the gNB configuration and the SIMs (or
+  the simulated UE) you plan to use. The default values file uses PLMN
+  ``00101`` and TAC ``1``, and its subscriber range includes the
+  simulated UE's IMSI, ``001010100007500``.
+
+Then install Kubernetes and SD-Core:
+
+.. code-block::
+
+   $ make k8s-install
+   $ make 5gc-install
+
+Do **not** run ``make ocudu-gnb-install``, ``make ocudu-gnb-start``, or
+``make ocudu-uesim-start`` for the OCUDU machine. These targets start
+the gNB and UE containers, which would compete with your host
+processes for the N2 association, the ZMQ ports, or the radio.
+
+Step 2: Connect the OCUDU Machine to the Core
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The gNB must reach the AMF (N2) at ``core.amf.ip`` and the UPF (N3).
+With the default N3 setup, the UPF sits on the Core's access subnet,
+``192.168.252.0/24`` by default (``core.networks.access.subnet``), with
+address ``192.168.252.3``, and the Core server is the gateway to that
+subnet. The OCUDU machine therefore needs:
+
+* **A route to the UPF's access subnet via the Core server.** The
+  default N3 setup always requires this route. The Core server must
+  be directly reachable (same L2 network), because a route's next hop
+  must be on-link. Skip the route if you applied the :doc:`Override
+  Default N3 Subnet </onramp/n3subnet>` configuration in Step 1. The
+  UPF's access address is then on the Core server's subnet, and your
+  existing routers forward traffic between the gNB and the UPF.
+
+* **ARP and reverse-path-filter settings** that OnRamp applies to its
+  own OCUDU nodes: ``net.ipv4.conf.all.arp_filter=1``,
+  ``arp_ignore=1``, ``arp_announce=2``, and ``rp_filter=2``. They
+  prevent the machine from answering ARP or dropping return traffic on
+  the wrong interface when it has more than one.
+
+* **Firewall openings** for SCTP port ``38412`` toward the Core server
+  and GTP-U (UDP port ``2152``) in both directions, and a kernel with
+  SCTP support (``sudo modprobe sctp``; some minimal or cloud kernels
+  need the ``linux-modules-extra-$(uname -r)`` package).
+
+There are two ways to apply the route and sysctls.
+
+**Option A: Let OnRamp do it.** If the Core server can reach the OCUDU
+machine over SSH, add it to ``hosts.ini`` under ``[ocudu_nodes]``
+(with exactly one matching entry under ``ocudu.servers``, whose
+``gnb_ip`` is the OCUDU machine's address) and run only the
+host-preparation target. It does not install Docker or start any
+container:
+
+.. code-block::
+
+   $ make ocudu-router-install
+
+For DPDK/Open Fronthaul, ``make ocudu-dpdk-install`` and ``make
+ocudu-dpdk-verify`` can likewise prepare the OCUDU machine (realtime
+kernel, CPU isolation, hugepages, VF bound to ``vfio-pci``, PTP)
+without Docker; see the DPDK description earlier on this page. Revert
+the router settings later with ``make ocudu-router-uninstall`` (not
+``ocudu-gnb-uninstall``, which also tries to remove the gNB container
+and image).
+
+**Option B: Do it by hand.** On the OCUDU machine:
+
+.. code-block::
+
+   $ sudo tee /etc/sysctl.d/90-aether-ocudu.conf <<'EOS'
+   net.ipv4.conf.all.arp_filter = 1
+   net.ipv4.conf.all.arp_ignore = 1
+   net.ipv4.conf.all.arp_announce = 2
+   net.ipv4.conf.all.rp_filter = 2
+   EOS
+   $ sudo sysctl --system
+   $ sudo ip route add 192.168.252.0/24 via 10.76.28.113
+
+The ``ip route`` command (like the route ``ocudu-router-install``
+adds) does not survive a reboot. To make it persistent, add it to the
+machine's network configuration; with netplan, for example, add a
+``routes`` entry under the interface facing the Core server:
+
+.. code-block::
+
+   routes:
+     - to: 192.168.252.0/24
+       via: 10.76.28.113
+
+With the N3 subnet override, skip the ``ip route`` command and the
+``routes`` entry. ``make ocudu-router-install`` skips the route
+automatically in that case.
+
+Either way, confirm connectivity before starting the gNB:
+``ping 10.76.28.113`` (AMF) and ``ping 192.168.252.3`` (UPF). With the
+N3 subnet override, ping the UPF's
+``core.upf.instances.default.access.ip`` instead.
+
+Step 3: Build, Configure, and Run the gNB
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Build and run OCUDU as described in the official documentation, with
+these Aether-specific points:
+
+* **Release.** Build the release that Aether's published OCUDU image
+  uses (``OCUDU_REF`` in aether-docker-components, currently
+  ``release_26_10``), so that OnRamp's gNB configuration templates
+  match your binary. Enable the backend for your radio:
+  ``-DENABLE_ZEROMQ=ON`` for simulation mode, ``-DENABLE_UHD=ON`` for a
+  USRP, or ``-DENABLE_DPDK=ON`` for Open Fronthaul.
+
+* **Configuration.** Use OnRamp's templates in
+  ``deps/ocudu/roles/gNB/templates`` (``gnb_zmq.yaml``,
+  ``gnb_uhd_b210.yaml``, ``gnb_uhd_x310.yaml``, or
+  ``gnb_dpdk_benetel.yaml``) as the starting point, since they match
+  the Core's PLMN, TAC, and slice. Replace the Jinja expressions with
+  the values OnRamp would have rendered:
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Placeholder
+       - Replace with
+     * - ``{{ core.amf.ip }}``
+       - The Core server's address, e.g. ``10.76.28.113``.
+     * - ``{{ gnb_ip }}``
+       - The OCUDU machine's address facing the Core server, e.g.
+         ``10.76.28.115``. The gNB binds N2 to this address and, since
+         the templates do not set ``cu_up.ngu.socket``, N3 (GTP-U) as
+         well.
+     * - ``{{ gnb_id }}``
+       - A gNB ID unique among the gNBs on this Core (OnRamp uses
+         ``1000`` for its first OCUDU node).
+
+  For example:
+
+  .. code-block::
+
+     $ sed -e 's/{{ core.amf.ip }}/10.76.28.113/' \
+           -e 's/{{ gnb_ip }}/10.76.28.115/' \
+           -e 's/{{ gnb_id }}/1000/' \
+           gnb_zmq.yaml > gnb_config.yaml
+
+  The DPDK template also references the VF PCI address
+  (``ru_ofh.cells[0].network_interface``), the RU and DU MAC addresses,
+  and the CPU pinning under ``hal`` and ``expert_execution``; replace
+  the whole ``{% if %}`` … ``{% endif %}`` block with the branch that
+  applies to your host. No ``{{`` or ``{%`` may remain in the file.
+  The ``pcap`` entries point to ``/var/log/ocudu``, so create that
+  directory or change the paths.
+
+* **Running.** Start the gNB with ``-c gnb_config.yaml`` as described
+  in OCUDU's running guide. For DPDK, OnRamp runs the gNB with
+  realtime FIFO priority 90 pinned to ``isolated_cpus``; the
+  host-process equivalent is ``sudo taskset -c <isolated_cpus> chrt -f
+  90 gnb -c gnb_config.yaml``.
+
+A successful start prints
+``N2: Connection to AMF on 10.76.28.113:38412 completed``. If it does
+not, check the AMF pod's logs on the Core server (``kubectl -n
+aether-5gc get pods`` and ``kubectl -n aether-5gc logs <amf-pod>``).
+
+Step 4 (Simulation Mode): Run the UE
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ZMQ connects the gNB and UE over ``127.0.0.1``, so the srsRAN UE also
+runs on the OCUDU machine. Follow OCUDU's srsUE tutorial (srsRAN 4G
+23.11 or later; aether-docker-components builds ``release_23_11``),
+with these Aether-specific artifacts:
+
+* Use OnRamp's ``deps/ocudu/roles/uEsimulator/templates/ue_zmq.conf``
+  as the UE configuration. Its IMSI and keys match the default
+  ``core.values_file``, its radio settings match ``gnb_zmq.yaml``, and
+  it uses network namespace ``ue1`` (create it with ``sudo ip netns
+  add ue1``). Its ``log`` and ``pcap`` entries also point to
+  ``/var/log/ocudu``.
+
+* After the UE attaches, route its traffic through the tunnel using
+  the first address of ``core.upf.instances.default.ue_ip_pool``, and
+  test connectivity to the Core server's gateway on the UPF's core
+  (N6) network, ``192.168.250.1`` by default:
+
+  .. code-block::
+
+     $ sudo ip netns exec ue1 ip route replace default via 192.168.100.1 dev tun_srsue
+     $ sudo ip netns exec ue1 ping -c 5 192.168.250.1
+
+  Adjust both addresses if you changed ``ue_ip_pool`` or
+  ``core.networks.core.subnet``.
