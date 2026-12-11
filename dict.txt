@@ -18,6 +18,7 @@ Haswell
 IPv
 Interworking
 IoT
+Jinja
 Jira
 KinD
 Ksniff
@@ -45,6 +46,7 @@ UE
 UHD
 Uplink
 Wireshark
+ZeroMQ
 aether
 airgapped
 alicea
@@ -121,6 +123,7 @@ nRT
 namespace
 namespaces
 nd
+netplan
 networkd
 ng
 nrf
@@ -155,11 +158,14 @@ sdcore
 simapp
 smf
 srsRAN
+srsUE
 starbucks
 subdirectories
 subnet
 subnets
 sudo
+sysctl
+sysctls
 sysfs
 systemd
 tcp

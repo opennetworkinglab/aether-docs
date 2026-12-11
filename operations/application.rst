@@ -124,6 +124,3 @@ than TCP. Traffic to subnets other than 10.0.0.0/24 would be allowed.
 .. |slice-filter-popup| image:: images/aether-roc-gui-slice-filter-popup.png
     :alt: Popup to add or edit an application filter
     :width: 600
-
-
-

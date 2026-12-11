@@ -152,7 +152,3 @@ area of active research, as documented in the Aether Wiki.
    <https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/>`__.
 
    `Aether Wiki: Research <https://wiki.aetherproject.org/display/HOME/Research>`__.
-
-
-
-
