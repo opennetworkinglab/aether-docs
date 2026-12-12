@@ -102,8 +102,8 @@ phones. For band n48, Aether is known to work with Moto G 5G and
 OnePlus phones; Pixel 7 phones are purported to work as well.  Another
 option is to use a 5G dongle connected to a Raspberry Pi as a
 demonstration UE. This makes it easier to run diagnostic tests from
-the UE. For example, we have used `APAL's 5G dongle
-<https://www.apaltec.com/dongle/>`__ with Aether.
+the UE. For example, we have used APAL's 5G dongle and the Sierra
+Wireless EM9191 5G dongle with Aether.
 
 5G-connected devices must have a SIM card, which you are responsible
 for programming and inserting.  You will need a SIM card writer, such

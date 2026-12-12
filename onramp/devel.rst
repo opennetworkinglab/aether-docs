@@ -401,20 +401,13 @@ To see how this might work, it is helpful to look at an example
 installation playbook, and see how key tasks map onto a corresponding
 ``helm`` commands. We'll use
 ``deps/5gc/roles/core/tasks/install.yml``, which installs the 5G core,
-as an example. Consider the following two blocks from the playbook
-(each block corresponds to an Ansible task):
+as an example. Consider the following block from the playbook
+(simplified; it corresponds to a single Ansible task):
 
 .. code-block::
 
-  - name: add aether chart repo
-    kubernetes.core.helm_repository:
-      name: aether
-      repo_url: "https://charts.aetherproject.org"
-    when: inventory_hostname in groups['master_nodes']
-
   - name: deploy aether 5gc
     kubernetes.core.helm:
-      update_repo_cache: true
       name: sd-core
       release_namespace: aether-5gc
       create_namespace: true
@@ -423,32 +416,35 @@ as an example. Consider the following two blocks from the playbook
       values_files:
         - /tmp/sdcore-5g-values.yaml
       wait: true
-      wait_timeout: "2m30s"
+      wait_timeout: "5m0s"
       force: true
     when: inventory_hostname in groups['master_nodes']
 
-These two tasks correspond to the following three ``helm`` commands:
+Because ``core.helm.chart_ref`` points to an OCI registry
+(``oci://ghcr.io/omec-project/sd-core`` by default), no Helm
+repository needs to be added beforehand, and the task corresponds to
+the following ``helm`` command:
 
 .. code-block::
 
-   $ helm repo add aether https://charts.aetherproject.org
-   $ helm repo update
    $ helm upgrade --create-namespace \
-                            --install \
-                            --version $CHART_VERSION \
-                            --wait \
-                            --namespace aether-5gc \
-                            --values $VALUES_FILE \
-                            sd-core
+                  --install \
+                  --version $CHART_VERSION \
+                  --wait \
+                  --timeout 5m0s \
+                  --namespace aether-5gc \
+                  --values $VALUES_FILE \
+                  sd-core \
+                  oci://ghcr.io/omec-project/sd-core
 
 The correspondence between task parameters and command arguments is
 straightforward, keeping in mind that both approaches take advantage
-of variables (as defined in ``vars/main.yml`` for the Ansible tasks,
+of variables (as defined in ``vars/main.yml`` for the Ansible task,
 and corresponding to shell variables ``CHART_VERSION`` and
-``VALUES_FILE`` in our example command sequence). The ``when`` line in
-the two tasks indicates that the task is to be run on the
-``master_nodes`` in your ``hosts.ini`` file; that node is where you
-would directly call ``helm``. Note that local charts can be used by
+``VALUES_FILE`` in our example command). The ``when`` line in the
+task indicates that it is to be run on the ``master_nodes`` in your
+``hosts.ini`` file; that node is where you would directly call
+``helm``. Note that local charts can be used by
 also executing the following command (reusing the example path name
 from earlier in this section):
 

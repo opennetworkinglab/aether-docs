@@ -8,6 +8,7 @@ Benetel
 CLI
 Davie
 Downlink
+EM9191
 GPP
 GTP
 Gerrit
@@ -30,6 +31,7 @@ Microservices
 Moto
 NAV
 OAI
+OCI
 ONF
 OPc
 PPA

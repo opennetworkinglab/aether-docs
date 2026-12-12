@@ -13,12 +13,22 @@ repos:
     rev: lychee-v0.24.2
     hooks:
       - id: lychee
-        files: \.md$
-        args: [-vv, --exclude, 'aether5g-project\.slack\.com']
+        files: \.rst$
+        args:
+          - -vv
+          # Skip example URLs: localhost, private IPs, single-label in-cluster
+          # hostnames (e.g. http://keycloak/) and Kubernetes service DNS.
+          # RFC 2606 example domains (e.g. proxy.example.com) are skipped by
+          # lychee by default.
+          - --exclude-all-private
+          - --exclude
+          - '^https?://[^/.:]+(:\d+)?(/|$)'
+          - --exclude
+          - '\.svc\.cluster\.local'
+          - --exclude
+          - 'aether5g-project\.slack\.com'
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
       - id: trailing-whitespace
-        args:
-          - --markdown-linebreak-ext=md
