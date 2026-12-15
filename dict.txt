@@ -99,6 +99,7 @@ https
 hugepage
 hugepages
 hugepagesz
+hyperthread
 iPhones
 iface
 instantiation
@@ -112,6 +113,7 @@ keycloak
 kubeadm
 kubectl
 kustomization
+lcore
 lifecycle
 liveness
 localhost
@@ -168,6 +170,7 @@ subdirectories
 subnet
 subnets
 sudo
+supernet
 sysctl
 sysctls
 sysfs

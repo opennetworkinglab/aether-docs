@@ -255,6 +255,8 @@ the interface carrying the server's default route. Only
 interface. Everything else about the UPF's networking is optional,
 as described next.
 
+.. _upf-networking:
+
 UPF Networking
 ~~~~~~~~~~~~~~~~~
 
@@ -314,8 +316,39 @@ fields, all optional:
    * - ``ran_subnet``
      - Derived from ``iface``'s own subnet
      - On an ``access`` network, the gNB network the UPF routes
-       downstream traffic to. Set it explicitly when the gNBs are not on
-       that interface's L2 network.
+       downstream traffic to, or a list of them. Set it explicitly when
+       the gNBs are not on that interface's L2 network, or when the
+       interface is moved into the pod by ``host-device``; list every
+       network when gNBs sit on more than one.
+
+The UPF sends downlink GTP-U only to a gNB it has an access-side route
+for: one on the access network's own subnet, or one inside
+``ran_subnet``. A gNB anywhere else still completes NG Setup, registers
+UEs and establishes sessions, but its downlink traffic is dropped
+inside the UPF, so the deployment looks partially connected. With gNBs
+on several routed networks, list each one; the first becomes the
+chart's ``ran.subnet`` and each further one a route via the access
+gateway. gNBs on the access network's own subnet need no entry, since
+the UPF reaches them directly:
+
+.. code-block::
+
+    core:
+        networks:
+            access:
+                iface: eno1
+                subnet: 10.10.1.0/24     # gNBs here are reached directly
+                gateway: 10.10.1.1       # the router that reaches the networks below
+                ran_subnet:
+                    - 10.20.5.0/24       # site B, behind the router
+                    - 10.30.8.0/24       # site C
+
+Entries must not overlap. Avoid listing the access network's own
+subnet: a route for exactly that prefix replaces the UPF's direct route
+to it, so traffic to gNBs there detours through the gateway. A wide
+entry (a supernet of every site) also works, but must not hold
+addresses the UPF reaches through its core side; the node's own address
+is already routed around it.
 
 Each entry in ``core.upf.instances`` (keyed by name) has ``access`` and
 ``core`` (each ``{network, ip}``, defaulting to the network of the same
