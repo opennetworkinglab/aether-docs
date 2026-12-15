@@ -124,22 +124,28 @@ reserved for the DPDK gNB process.
 ``isolcpus=``: single CPUs and ranges joined by commas, such as
 ``3-23`` or ``28-33,84-89`` (for example, the whole physical cores of
 one socket). The gNB container is confined to these CPUs, and three
-real-time thread roles are pinned inside them, in list order: the Open
-Fronthaul timing thread, which busy-waits on a CPU of its own; the
-fronthaul TX/RX thread (DPDK lcore 1); and the DU-high worker pool,
-which takes the remaining CPUs. OnRamp reads the host's hyperthread
-siblings from sysfs and keeps the siblings of the two fronthaul
-threads out of the DU-high pool, so a busy worker never shares a
-physical core with them. Pinning needs at least three CPUs; with fewer,
-the install prints a warning and the threads float over
-``isolated_cpus``, which can cause late fronthaul symbols.
+real-time thread roles are pinned inside them, in ascending CPU order:
+the Open Fronthaul timing thread, which busy-waits on a CPU of its
+own; the fronthaul TX/RX thread (DPDK lcore 1); and the DU-high worker
+pool, which takes the remaining CPUs. OnRamp reads the host's
+hyperthread siblings from sysfs and, where it can, keeps the siblings
+of the two fronthaul threads out of the DU-high pool, so a busy worker
+does not share a physical core with them. This separation is not
+guaranteed: the siblings are used anyway when leaving them out would
+empty the pool, a ``du_high_cpus`` override (see below) is used as
+given, and nothing is separated on a host whose sysfs has no topology
+information. Pinning needs at least three CPUs; with fewer and no
+``cpu_pinning`` overrides, the install prints a warning and the
+threads float over ``isolated_cpus``, which can cause late fronthaul
+symbols.
 
 The optional ``cpu_pinning`` block overrides any of the three roles:
 ``ofh_timing_cpu`` (a single CPU), ``ofh_txrx_cpu`` and
 ``du_high_cpus`` (CPU lists). Whatever it leaves out is derived from
 the rest of ``isolated_cpus``. The install stops before rendering the
 gNB config if an override lies outside ``isolated_cpus``, if two roles
-share a CPU, or if it has an unknown key.
+share a CPU, if no CPU is left for a role the overrides leave out, or
+if it has an unknown key.
 
 Note: we can deploy multiple OCUDU gNBs simultaneously by adding as
 many servers under ``ocudu.servers`` section.
