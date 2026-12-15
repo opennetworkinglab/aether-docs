@@ -15,7 +15,7 @@ the list is not comprehensive.
      - Description
    * - `core.networks.access.ran_subnet`
      - `172.20.0.0/16`
-     - Overlay subnet connecting Core to RAN when gNBs run in a container; set to empty string ("") to derive it from the access interface when gNBs are directly connected to the server's physical network. Also accepts a list of CIDRs when gNBs sit on more than one routed network; see :ref:`UPF Networking <upf-networking>`.
+     - Overlay subnet connecting Core to RAN when gNBs run in a container; set to empty string ("") to derive it from the access interface when gNBs are directly connected to the server's physical network. Also accepts a list when gNBs sit on more than one routed network, each entry a CIDR or ``{subnet, gateway}`` for a network behind a router other than the access gateway; see :ref:`UPF Networking <upf-networking>`.
    * - `core.networks.<name>`
      - `access`, `core` (optional)
      - Networks the UPF attaches to; fields are `iface`, `vlan`, `subnet`, `gateway`, `attach`, `resource_name` and `ran_subnet`. All have defaults, so omitting this key gives the single-interface deployment on the default-route interface. See :doc:`Network Details </onramp/network>`.

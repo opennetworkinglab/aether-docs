@@ -91,8 +91,11 @@ change these values accordingly. See the :doc:`Development Support
 The ``network`` block of the ``oai`` section configures the necessary
 tunnels so the gNB can connect to the Core's user and control planes.
 Variable ``network.data_iface`` needs to be modified in the same way
-as in the ``core`` and ``gnbsim`` sections of ``vars/main.yml``, as
-described throughout this Guide.
+as in the ``gnbsim`` section of ``vars/main.yml``, as described
+throughout this Guide. (The ``core`` section no longer has a
+``data_iface``: the Core uses the interface carrying the server's
+default route unless ``core.networks.<name>.iface`` names another; see
+:ref:`UPF Networking <upf-networking>`.)
 
 Note: we can deploy multiple OAI gNB's simultaneously by adding as
 many servers under ``oai.servers`` section.

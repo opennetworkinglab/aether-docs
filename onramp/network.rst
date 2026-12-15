@@ -316,7 +316,9 @@ fields, all optional:
    * - ``ran_subnet``
      - Derived from ``iface``'s own subnet
      - On an ``access`` network, the gNB network the UPF routes
-       downstream traffic to, or a list of them. Set it explicitly when
+       downstream traffic to, or a list of them; an entry may be
+       ``{subnet, gateway}`` to reach a network through another router.
+       Set it explicitly when
        the gNBs are not on that interface's L2 network, or when the
        interface is moved into the pod by ``host-device``; list every
        network when gNBs sit on more than one.
@@ -326,10 +328,11 @@ for: one on the access network's own subnet, or one inside
 ``ran_subnet``. A gNB anywhere else still completes NG Setup, registers
 UEs and establishes sessions, but its downlink traffic is dropped
 inside the UPF, so the deployment looks partially connected. With gNBs
-on several routed networks, list each one; the first becomes the
-chart's ``ran.subnet`` and each further one a route via the access
-gateway. gNBs on the access network's own subnet need no entry, since
-the UPF reaches them directly:
+on several routed networks, list each one. Each entry becomes a route
+via the access network's gateway, or via the router the entry names
+when that network sits behind another router on the access subnet.
+gNBs on the access network's own subnet need no entry, since the UPF
+reaches them directly:
 
 .. code-block::
 
@@ -338,10 +341,22 @@ the UPF reaches them directly:
             access:
                 iface: eno1
                 subnet: 10.10.1.0/24     # gNBs here are reached directly
-                gateway: 10.10.1.1       # the router that reaches the networks below
+                gateway: 10.10.1.1       # default next hop for the networks below
                 ran_subnet:
-                    - 10.20.5.0/24       # site B, behind the router
-                    - 10.30.8.0/24       # site C
+                    - 10.30.8.0/24       # site C, via 10.10.1.1
+                    - subnet: 10.20.5.0/24   # site B, behind a second router
+                      gateway: 10.10.1.254
+
+An entry's ``gateway`` is the next hop for that network, so it must be
+an address on the access network's subnet, where the UPF reaches it
+directly; a router further away is reached by naming the router on the
+access subnet that leads to it. It must not be the UPF's own address.
+It applies only when the access network's ``gateway`` is an external
+router: with ``gateway: host`` the server is the next hop and its own
+routing table decides, so add the route there instead. Without a
+per-entry gateway, a network behind a second router is reached only if
+the access gateway routes to it, and then every downlink packet
+crosses the access subnet twice.
 
 Entries must not overlap. Avoid listing the access network's own
 subnet: a route for exactly that prefix replaces the UPF's direct route
