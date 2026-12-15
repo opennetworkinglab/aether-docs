@@ -15,7 +15,7 @@ the list is not comprehensive.
      - Description
    * - `core.networks.access.ran_subnet`
      - `172.20.0.0/16`
-     - Overlay subnet connecting Core to RAN when gNBs run in a container; set to empty string ("") to derive it from the access interface when gNBs are directly connected to the server's physical network.
+     - Overlay subnet connecting Core to RAN when gNBs run in a container; set to empty string ("") to derive it from the access interface when gNBs are directly connected to the server's physical network. Also accepts a list of CIDRs when gNBs sit on more than one routed network; see :ref:`UPF Networking <upf-networking>`.
    * - `core.networks.<name>`
      - `access`, `core` (optional)
      - Networks the UPF attaches to; fields are `iface`, `vlan`, `subnet`, `gateway`, `attach`, `resource_name` and `ran_subnet`. All have defaults, so omitting this key gives the single-interface deployment on the default-route interface. See :doc:`Network Details </onramp/network>`.
@@ -84,9 +84,12 @@ the list is not comprehensive.
      - Optional VF 0 PCI BDF override; leave empty to auto-discover it from sysfs.
    * - `ocudu.servers[n].dpdk.isolated_cpus`
      - `3-23`
-     - CPU range isolated for the DPDK gNB process on that host.
+     - CPUs isolated for the DPDK gNB process on that host, as a Linux CPU list (e.g. `3-23` or `28-33,84-89`). The OFH timing, OFH TX/RX and DU-high threads are pinned inside it; at least three CPUs are needed.
+   * - `ocudu.servers[n].dpdk.cpu_pinning`
+     - (derived)
+     - Optional overrides for the gNB thread pinning: `ofh_timing_cpu` (one CPU), `ofh_txrx_cpu` and `du_high_cpus` (CPU lists). Each must lie inside `isolated_cpus` and no two may share a CPU; anything left out is derived from `isolated_cpus`.
    * - `ims.helm.chart_version`
-     - `0.0.5`
+     - `0.0.6`
      - Version of the published `ims` chart (`oci://ghcr.io/opennetworkinglab/ims`); ignored when `ims.helm.local_charts` is `true`.
    * - `ims.mcc`, `ims.mnc`
      - `""`

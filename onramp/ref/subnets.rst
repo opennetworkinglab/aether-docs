@@ -19,7 +19,8 @@ do not need to be modified for an initial deployment of a blueprint.
        overlay subnet. Other gNB implementations connect to the Core
        over the subnet assigned to the server's physical interface
        (the interface carrying the default route, unless overridden by
-       ``core.networks.access.iface``).
+       ``core.networks.access.iface``). Takes a list of subnets
+       when gNBs sit on more than one routed network.
    * - `192.168.250.0/24`
      - ``core.networks.core.subnet``
      - Subnet of the `core` network that connects UPF(s) to the

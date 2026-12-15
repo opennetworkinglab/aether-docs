@@ -35,18 +35,28 @@ follows:
              ip: "10.21.61.12"           # same subnet as the server's interface
            ue_ip_pool: "192.168.100.0/24"
 
-To connect multiple gNBs on different subnets, you must also modify
-the specified values file (e.g.,
-``deps/5gc/roles/core/templates/sdcore-5g-values.yaml``) to add the
-necessary routes. For example, if a second gNB is on 10.203.1.0/24,
-then add the route as follows:
+To connect gNBs on more than one routed subnet, set ``ran_subnet`` to
+a list. The UPF sends downlink GTP-U only to a gNB it has an
+access-side route for, so a gNB on a subnet that is neither the access
+network's own nor listed in ``ran_subnet`` still completes NG Setup and
+establishes sessions, but receives no downlink traffic. The first entry
+becomes the chart's ``ran.subnet`` and each further one a route via the
+access gateway, so the values file does not need to be edited. For
+example, if a second gNB is on 10.203.1.0/24:
 
 .. code-block::
 
-   config:
-     upf:
-       routes:
-         - to: {{ ansible_default_ipv4.address }}
-           via: 169.254.1.1
-         - to: 10.203.1.0/24
-           via: 10.203.1.1
+   core:
+     networks:
+       access:
+         subnet: "10.21.61.0/24"
+         gateway: "10.21.61.1"
+         ran_subnet:
+           - "10.202.1.0/24"             # first gNB network
+           - "10.203.1.0/24"             # second gNB network
+
+Entries must not overlap. gNBs on the access network's own subnet
+(here 10.21.61.0/24) are reached directly and need no entry; do not
+list that subnet, since a route for exactly that prefix replaces the
+UPF's direct route and sends traffic to those gNBs through the
+gateway. See :ref:`UPF Networking <upf-networking>` for details.

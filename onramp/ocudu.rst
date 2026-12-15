@@ -68,6 +68,10 @@ section:
            ru_mac_addr: "70:b3:d5:e1:5e:7e"
            vf_bdf: ""
            isolated_cpus: "3-23"
+           # cpu_pinning:            # optional; derived from isolated_cpus when left out
+           #   ofh_timing_cpu: 3
+           #   ofh_txrx_cpu: "4"
+           #   du_high_cpus: "5-23"
 
 Variable ``simulation`` is set to ``true`` by default, causing OnRamp
 to deploy the simulated UE. When set to ``false``, the simulated UE
@@ -113,8 +117,29 @@ host preparation for RU-facing DPDK deployments. In particular,
 fronthaul PF used to create VF 0, ``ru_mac_addr`` identifies the RU
 fronthaul port, ``du_mac_addr`` optionally overrides the VF MAC
 rendered into the gNB config, ``vf_bdf`` optionally overrides the
-auto-discovered VF PCI address, and ``isolated_cpus`` defines the CPU
-range reserved for the DPDK gNB process.
+auto-discovered VF PCI address, and ``isolated_cpus`` defines the CPUs
+reserved for the DPDK gNB process.
+
+``isolated_cpus`` is a Linux CPU list, the same syntax as the kernel's
+``isolcpus=``: single CPUs and ranges joined by commas, such as
+``3-23`` or ``28-33,84-89`` (for example, the whole physical cores of
+one socket). The gNB container is confined to these CPUs, and three
+real-time thread roles are pinned inside them, in list order: the Open
+Fronthaul timing thread, which busy-waits on a CPU of its own; the
+fronthaul TX/RX thread (DPDK lcore 1); and the DU-high worker pool,
+which takes the remaining CPUs. OnRamp reads the host's hyperthread
+siblings from sysfs and keeps the siblings of the two fronthaul
+threads out of the DU-high pool, so a busy worker never shares a
+physical core with them. Pinning needs at least three CPUs; with fewer,
+the install prints a warning and the threads float over
+``isolated_cpus``, which can cause late fronthaul symbols.
+
+The optional ``cpu_pinning`` block overrides any of the three roles:
+``ofh_timing_cpu`` (a single CPU), ``ofh_txrx_cpu`` and
+``du_high_cpus`` (CPU lists). Whatever it leaves out is derived from
+the rest of ``isolated_cpus``. The install stops before rendering the
+gNB config if an override lies outside ``isolated_cpus``, if two roles
+share a CPU, or if it has an unknown key.
 
 Note: we can deploy multiple OCUDU gNBs simultaneously by adding as
 many servers under ``ocudu.servers`` section.
