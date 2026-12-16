@@ -130,7 +130,11 @@ other blueprints.)
    * - `n3iwf-install`
      - Install N3IWF; assumes Core already deployed.
    * - `n3iwf-uninstall`
-     - Uninstall N3IWF.
+     - Uninstall N3IWF; keeps its private key and certificate.
+   * - `n3iwf-start`
+     - Start N3IWF, or apply a changed configuration to a running one.
+   * - `n3iwf-stop`
+     - Stop N3IWF.
 
 **IMS Blueprint**
 
