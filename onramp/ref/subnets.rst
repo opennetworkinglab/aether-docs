@@ -38,6 +38,12 @@ do not need to be modified for an initial deployment of a blueprint.
      - Assigned (by the Core) to UEs connecting to Aether. When
        multiple UPFs are deployed—in addition to the ``default``
        instance—each is assigned its own ``ue_ip_pool`` subnet.
+   * - `192.168.150.0/24`
+     - ``n3iwf.servers[0].nwu_ip``
+     - Assigned (by the N3IWF) to UEs as their inner address in the
+       IPsec tunnels. The variable holds the address of the N3IWF in
+       this subnet (`192.168.150.1/24`). Used only by the N3IWF
+       blueprint.
    * - `192.168.200.0/24`
      - ``core.ims.ue_ip_pool_ims``
      - IMS blueprint only. Assigned (by the Core) to UEs on the ``ims``
