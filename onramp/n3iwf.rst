@@ -50,6 +50,9 @@ section:
          n3iwf_ip: "172.20.0.2"
          n2_ip: "172.21.0.2"
          n3_ip: "172.21.0.2"
+         # Set only if N2 and N3 are separate networks: the Core's address on the N3
+         # network, used as next hop towards the UPF. If unset, core.amf.ip is used.
+         # upf_next_hop: "172.21.0.1"
          nwu_ip: "192.168.150.1/24"
 
 The addresses are examples and **must be replaced** to match your deployment:
@@ -64,9 +67,20 @@ The addresses are examples and **must be replaced** to match your deployment:
   form. UEs are assigned an inner address from the same subnet. The N3IWF
   creates this address, so choose a subnet that is not used elsewhere.
 
-The first three must already be configured on the server that hosts the
-N3IWF, and may be the same address. Also set ``core.amf.ip`` to the address
-of the server that hosts the Core.
+Addresses ``n3iwf_ip``, ``n2_ip``, and ``n3_ip`` must already be configured on
+the server that hosts the N3IWF, and may be the same address. Also set
+``core.amf.ip`` to the address of the server that hosts the Core.
+
+If N2 and N3 are separate networks, two more settings are needed:
+
+* ``upf_next_hop``, in the N3IWF's ``servers`` entry, is the address of the
+  Core server on the N3 network. OnRamp installs a route to the UPF on the
+  N3IWF server, with this address as the next hop. It defaults to
+  ``core.amf.ip``, which would send uplink user traffic over the N2 network.
+
+* ``core.networks.access.iface`` is the Core server's interface on the N3
+  network. It defaults to the interface carrying the server's default route.
+  See :ref:`UPF Networking <upf-networking>` for details.
 
 Note that instead of downloading and compiling the latest N3IWF
 software, this blueprint pulls in the published image corresponding
@@ -90,8 +104,8 @@ The ``core`` section of ``vars/main.yml`` is similar to that used in
 other blueprints, with two variable settings of note. First,
 ``networks.access.ran_subnet`` is the subnet that contains ``n3_ip``. Keep
 the empty string (``""``) when the N3IWF is on the same L2 network as the
-Core; otherwise, set it to that subnet, so the UPF can route downlink
-traffic to the N3IWF.
+Core's access interface; otherwise, set it to that subnet, so the UPF can
+route downlink traffic to the N3IWF.
 
 Second, variable ``values_file`` is set to
 ``"deps/5gc/roles/core/templates/sdcore-5g-values.yaml"``, meaning UEs

@@ -88,6 +88,9 @@ the list is not comprehensive.
    * - `ocudu.servers[n].dpdk.cpu_pinning`
      - (derived)
      - Optional overrides for the gNB thread pinning: `ofh_timing_cpu` (one CPU), `ofh_txrx_cpu` and `du_high_cpus` (CPU lists). Each must lie inside `isolated_cpus` and no two may share a CPU; anything left out is derived from `isolated_cpus`.
+   * - `n3iwf.servers[n].upf_next_hop`
+     - unset (`core.amf.ip` is used)
+     - Address of the Core server on the N3 network, used by that N3IWF server as next hop towards the UPF. Set it when N2 and N3 are separate networks.
    * - `ims.helm.chart_version`
      - `0.0.6`
      - Version of the published `ims` chart (`oci://ghcr.io/opennetworkinglab/ims`); ignored when `ims.helm.local_charts` is `true`.
