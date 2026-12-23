@@ -135,6 +135,16 @@ other blueprints.)
      - Start N3IWF, or apply a changed configuration to a running one.
    * - `n3iwf-stop`
      - Stop N3IWF.
+   * - `n3iwue-install`
+     - Install N3IWUE and attach it to the Core; assumes N3IWF already deployed.
+   * - `n3iwue-uninstall`
+     - Deregister and remove N3IWUE, including its image.
+   * - `n3iwue-start`
+     - Start N3IWUE, or restart it with a changed configuration.
+   * - `n3iwue-stop`
+     - Deregister and stop N3IWUE.
+   * - `n3iwue-test`
+     - Ping through the N3IWF and the UPF from N3IWUE.
 
 **IMS Blueprint**
 

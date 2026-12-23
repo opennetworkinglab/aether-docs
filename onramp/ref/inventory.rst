@@ -34,8 +34,10 @@ scripts, using ``localhost`` and ``ansible_connection=local``.
      - Servers hosting OCUDU gNB (and optionally UE) containers.
    * - `[n3iwf_nodes]`
      - Servers hosting N3IWF containers.
+   * - `[n3iwue_nodes]`
+     - Servers hosting N3IWUE containers, the UE of the N3IWF blueprint.
 
 The `[worker_nodes]` group can be empty, but must be present.  The
 other groups are blueprint-specific, and with the exception of
-`[ueransim_nodes]`, may be the same as the `[master_nodes]`, making it
+`[ueransim_nodes]` and `[n3iwue_nodes]`, may be the same as the `[master_nodes]`, making it
 possible for the blueprint to require only a single server.
