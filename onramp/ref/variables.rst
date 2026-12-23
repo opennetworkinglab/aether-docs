@@ -91,6 +91,18 @@ the list is not comprehensive.
    * - `n3iwf.servers[n].upf_next_hop`
      - unset (`core.amf.ip` is used)
      - Address of the Core server on the N3 network, used by that N3IWF server as next hop towards the UPF. Set it when N2 and N3 are separate networks.
+   * - `n3iwue.servers[n].ue_ip`
+     - unset (source address of the server's route to `n3iwf_ip`)
+     - Address of that N3IWUE server on the network of the N3IWF's `n3iwf_ip`, used for IKE and IPsec.
+   * - `n3iwue.servers[n].imsi`
+     - `"001010100007500"`
+     - IMSI of that UE; must be a subscriber of the Core, with a two-digit MNC.
+   * - `n3iwue.servers[n].n3iwf_index`
+     - `0`
+     - Entry of `n3iwf.servers` that UE connects to.
+   * - `n3iwue.ping_target`
+     - unset (gateway of the UPF's core network)
+     - Address pinged by `n3iwue-test`.
    * - `ims.helm.chart_version`
      - `0.0.6`
      - Version of the published `ims` chart (`oci://ghcr.io/opennetworkinglab/ims`); ignored when `ims.helm.local_charts` is `true`.
@@ -205,6 +217,8 @@ substitute custom config files.
      - `deps/ocudu/roles/gNB/templates/gnb_dpdk_benetel.yaml`, plus DPDK host settings and RU companion config fragments under `deps/ocudu/roles/dpdk/templates/`
    * - `n3iwf.servers[0].conf_file`
      - `deps/n3iwf/roles/n3iwf/templates/n3iwf-default.yaml`
+   * - `n3iwue.servers[0].conf_file`
+     - `deps/n3iwf/roles/n3iwue/templates/n3iwue-default.yaml`
    * - `ims.*` (all settings)
      - `deps/ims/vars/main.yml`
    * - `ueransim.servers`

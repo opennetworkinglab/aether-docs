@@ -20,8 +20,13 @@ The blueprint includes the following:
   N3IWF on one server, with the 5G Core running on a separate server.
   The label has no servers by default, so add yours.
 
+* Inventory label ``[n3iwue_nodes]`` denotes the server that hosts the
+  N3IWUE, a UE to test the deployment end-to-end. It is optional, and has
+  to be a third server.
+
 * New make targets, ``n3iwf-install`` and ``n3iwf-uninstall``, to
-  be executed along with the standard SD-Core installation (see  below).
+  be executed along with the standard SD-Core installation (see  below),
+  and ``n3iwue-install``, ``n3iwue-test`` and ``n3iwue-uninstall`` for the UE.
 
 * The ``deps/n3iwf`` directory defines the Ansible Roles and
   Playbooks required to deploy the N3IWF.
@@ -137,10 +142,126 @@ Response`` in the N3IWF's log:
 
 To apply a change to the N3IWF's configuration, run ``make n3iwf-start``.
 
-Connect a UE
-~~~~~~~~~~~~
+Test with N3IWUE
+~~~~~~~~~~~~~~~~
 
-You need a UE that supports non-3GPP interworking. Configure it with the
+The blueprint includes a UE, the open source
+`N3IWUE <https://github.com/free5gc/n3iwue>`__ of free5GC, packaged as a
+container. It sets up the IPsec tunnels to the N3IWF, registers with the Core,
+and establishes a PDU session.
+
+The UE runs on a server of its own. The following shows a deployment on three
+servers, each network being a separate subnet:
+
+.. list-table::
+   :widths: 20 20 20 20
+   :header-rows: 1
+
+   * - Network
+     - Core
+     - N3IWF
+     - UE
+   * - N2
+     - `10.150.0.10`
+     - `10.150.0.11`
+     -
+   * - N3
+     - `10.151.0.10`
+     - `10.151.0.11`
+     -
+   * - N3IWF (UE access)
+     -
+     - `10.152.0.11`
+     - `10.152.0.20`
+   * - Management
+     - `10.153.0.10`
+     - `10.153.0.11`
+     - `10.153.0.20`
+
+The corresponding ``hosts.ini`` (credentials omitted) is:
+
+.. code-block::
+
+   [all]
+   core ansible_host=10.153.0.10
+   ran  ansible_host=10.153.0.11
+   ue   ansible_host=10.153.0.20
+
+   [master_nodes]
+   core
+
+   [n3iwf_nodes]
+   ran
+
+   [n3iwue_nodes]
+   ue
+
+And these are the settings to change in ``vars/main.yml``, where ``n3`` is the
+name of the Core server's interface on the N3 network:
+
+.. code-block::
+
+   core:
+     networks:
+       access:
+         iface: n3
+         ran_subnet: "10.151.0.0/24"
+     amf:
+       ip: "10.150.0.10"
+
+   n3iwf:
+     servers:
+       0:
+         n3iwf_ip: "10.152.0.11"
+         n2_ip: "10.150.0.11"
+         n3_ip: "10.151.0.11"
+         upf_next_hop: "10.151.0.10"
+
+   n3iwue:
+     servers:
+       0:
+         ue_ip: "10.152.0.20"
+         imsi: "001010100007500"
+
+``ue_ip`` is optional: if it is unset, the UE uses the source address of its
+server's route to ``n3iwf_ip``. Either way, the address must already be
+configured on the UE's server, and there must be no NAT between it and
+``n3iwf_ip``. Everything else the UE needs is taken from the
+``n3iwf`` section or, for the key, OPc, DNN and slice, from the template in
+``n3iwue.servers[0].conf_file``, which matches the Core's default subscribers.
+
+``imsi`` must be a subscriber of the Core, given as a quoted string of 15
+digits. N3IWUE supports only a two-digit MNC: the IMSI is read as a
+three-digit MCC, a two-digit MNC, and the MSIN. A PLMN with a three-digit MNC
+therefore cannot be tested with N3IWUE; use another UE (see below).
+
+With the N3IWF running, start the UE and test the user plane:
+
+.. code-block::
+
+   $ make n3iwue-install
+   $ make n3iwue-test
+
+The first target waits until the UE has a PDU session and prints its address;
+if that does not happen, it fails and prints the end of the UE's log. The
+second one pings the far side of the UPF from the UE.
+
+The PDU session is in a VRF named ``vrf-pdu-1`` on the UE's server. To send
+other traffic through the N3IWF, run it in that VRF:
+
+.. code-block::
+
+   $ docker exec n3iwue ip vrf exec vrf-pdu-1 ping -c 5 8.8.8.8
+
+The UE does not notice when the N3IWF is restarted. Run ``make n3iwue-start``
+afterwards to attach it again; the same target applies a changed configuration.
+
+To deregister and remove the UE, run ``make n3iwue-uninstall``.
+
+Connect Another UE
+~~~~~~~~~~~~~~~~~~
+
+Any other UE has to support non-3GPP interworking. Configure it with the
 following:
 
 * The address of the N3IWF (``n3iwf_ip``) and its FQDN, which is

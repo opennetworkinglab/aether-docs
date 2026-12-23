@@ -52,7 +52,8 @@ repo.
        simulated UE, UHD-backed radios, and split 7.2 RU deployments.
    * - :doc:`N3IWF </onramp/n3iwf>`
      - `main-n3iwf.yml`
-     - N3IWF connected to 5G Core to provide internet access to non-3GPP devices.
+     - N3IWF connected to 5G Core to provide internet access to non-3GPP devices,
+       with a UE (N3IWUE) to test it.
    * - :doc:`IMS (VoNR) </onramp/ims>`
      - `main-ims.yml`
      - IMS deployed in the Core's Kubernetes cluster, with the Core configured

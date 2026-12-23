@@ -83,6 +83,7 @@ enb
 etcd
 ethernet
 femto
+free5GC
 fronthaul
 func
 gNB
