@@ -190,6 +190,8 @@ The corresponding ``hosts.ini`` (credentials omitted) is:
    [master_nodes]
    core
 
+   [worker_nodes]
+
    [n3iwf_nodes]
    ran
 
