@@ -167,3 +167,20 @@ other blueprints.)
      - Install additional UPF pods; assumes Core already deployed.
    * - `5gc-upf-uninstall`
      - Uninstall additional UPF pods.
+
+**Development**
+
+.. list-table::
+   :widths: 25 50
+
+   * - `gnbsim-reset`
+     - Stop and restart gNBsim containers; leaves network bridges untouched.
+   * - `5g-test`
+     - Reset both the 5G Core and gNBsim, then run gNBsim; assumes both already deployed.
+   * - `5g-core-test`
+     - Reset the 5G Core, then run gNBsim; assumes both already deployed.
+   * - `5g-gnbsim-test`
+     - Reset gNBsim, then run it; assumes Core and gNBsim already deployed.
+
+See :doc:`Development Support </onramp/devel>` for how these targets
+are used.
