@@ -59,8 +59,8 @@ section:
    srsran:
      docker:
        container:
-         gnb_image: aetherproject/srsran-gnb:rel-1.1.0
-         ue_image: aetherproject/srsran-ue:rel-1.1.0
+         gnb_image: aetherproject/srsran-gnb:rel-1.2.1
+         ue_image: aetherproject/srsran-ue:rel-1.2.1
        network:
          name: host
          bridge:
