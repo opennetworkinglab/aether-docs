@@ -127,6 +127,20 @@ but loading the latest gNBsim config file, by typing:
 
   $ make aether-gnbsim-run
 
+Because resetting a component and then rerunning gNBsim is such a
+common sequence, OnRamp also defines Make targets that combine these
+steps. Which one to use depends on what you modified:
+
+.. code-block::
+
+  $ make 5g-core-test     # SD-Core: reset the Core, then run gNBsim
+  $ make 5g-gnbsim-test   # gNBsim: reset its containers, then run it
+  $ make 5g-test          # both: reset the Core and gNBsim, then run it
+
+These targets assume that the Core and gNBsim have already been
+installed (e.g., with ``make aether-5gc-install`` and
+``make aether-gnbsim-install``).
+
 .. _ocudu-development:
 
 RAN Development with OCUDU
