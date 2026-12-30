@@ -32,7 +32,7 @@ differences from the 5G case:
 * The ``amp`` section of ``vars/main.yml`` specifies that 4G-specific
   dashboards get loaded into the Monitoring service:
 
-  ``monitor_dashboard:  "deps/amp/roles/monitor-load/templates/4g-monitor"``
+  ``monitor_dashboard:  "deps/amp/roles/monitor-load/templates/4g-monitoring"``
 
 * You need to edit the 4G-specific values file used to configure
   SD-Core with details for the 4G SIM cards you use:

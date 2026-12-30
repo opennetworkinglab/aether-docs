@@ -116,7 +116,7 @@ the emulation, type:
 
 .. code-block::
 
-   $ make gnbsim-run
+   $ make aether-gnbsim-run
 
 To verify that both UPFs were functional, you will need to look at the
 ``summary.log`` file from both instances of gNBsim:
