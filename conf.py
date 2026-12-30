@@ -20,8 +20,12 @@
 # import sys
 # sys.path.insert(0, os.path.abspath('.'))
 
+import html
 import os
+import posixpath
+import shutil
 import sys
+from pathlib import Path
 
 
 def is_spelling_build():
@@ -283,6 +287,62 @@ intersphinx_mapping = {
     'sysapproachsdn': ('https://sdn.systemsapproach.org/', None),
     }
 
+# -- Redirects from the old /master/ addresses -------------------------------
+
+# The docs used to be published under /master/, and other sites still link
+# there. Every current page gets a redirect automatically; these pages were
+# renamed or replaced, so they are listed by hand (old name: current name).
+master_renamed_pages = {
+    'advanced/appfilter': 'operations/application',
+    'advanced/metering': 'operations/metering',
+    'amp/monitoring': 'developer/monitoring',
+    'developer/aiab': 'onramp/overview',
+    'developer/aiabhw': 'onramp/overview',
+    'developer/aiabhw5g': 'onramp/overview',
+    'operations/vcs': 'operations/slice',
+}
+
+# GitHub Pages has no server-side redirects. Search engines treat an immediate
+# meta refresh as a permanent one; the script also keeps the #section.
+master_redirect_page = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page moved</title>
+<link rel="canonical" href="{canonical}">
+<script>location.replace("{target}" + location.hash)</script>
+<meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body><p>This page has moved to <a href="{target}">{canonical}</a>.</p></body>
+</html>
+"""
+
+
+def write_master_redirects(app, exception):
+    if exception or app.builder.name != 'html':
+        return
+
+    pages = {page: page for page in app.env.found_docs}
+    for old, new in master_renamed_pages.items():
+        if new not in pages:
+            raise ValueError(f"master_renamed_pages: {old} points to {new}, which doesn't exist")
+        pages.setdefault(old, new)
+
+    outdir = Path(app.outdir)
+    for old, new in pages.items():
+        redirect = outdir / 'master' / f'{old}.html'
+        redirect.parent.mkdir(parents=True, exist_ok=True)
+        target = posixpath.relpath(f'{new}.html', posixpath.dirname(f'master/{old}'))
+        redirect.write_text(master_redirect_page.format(
+            canonical=html.escape(f'{app.config.html_baseurl}{new}.html'),
+            target=html.escape(target),
+        ), encoding='utf-8')
+
+    # Lets other Sphinx projects that use the old address in intersphinx build
+    shutil.copyfile(outdir / 'objects.inv', outdir / 'master' / 'objects.inv')
+
+
 def setup(app):
 
     app.add_css_file('css/furo_theme_mods.css')
+    app.connect('build-finished', write_master_redirects)
