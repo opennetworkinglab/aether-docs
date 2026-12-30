@@ -184,7 +184,7 @@ four things to note:
 
 3. File ``vars/main.yml`` defines all the Ansible variables you will
    potentially need to modify to specify your deployment scenario.
-   This file is the union of all the per-component ``var/main.yml``
+   This file is the union of all the per-component ``vars/main.yml``
    files you find in the corresponding ``deps`` directory. This
    top-level variable file overrides the per-component var files, so
    you will not need to modify the latter. Note that the ``vars``
