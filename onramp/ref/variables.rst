@@ -80,11 +80,11 @@ the list is not comprehensive.
      - `70:b3:d5:e1:5e:7e`
      - RU fronthaul MAC address rendered into the DPDK gNB config.
    * - `ocudu.servers[n].dpdk.vf_bdf`
-     - `""`
-     - Optional VF 0 PCI BDF override; leave empty to auto-discover it from sysfs.
+     - `"0000:51:19.0"`
+     - Optional VF 0 PCI BDF override. The default is specific to one host; set it to the BDF of your VF 0, or to an empty string ("") to auto-discover it from sysfs.
    * - `ocudu.servers[n].dpdk.isolated_cpus`
-     - `3-23`
-     - CPUs isolated for the DPDK gNB process on that host, as a Linux CPU list (e.g. `3-23` or `28-33,84-89`). The OFH timing, OFH TX/RX and DU-high threads are pinned inside it; at least three CPUs are needed.
+     - `3-15`
+     - CPUs isolated for the DPDK gNB process on that host, as a Linux CPU list (e.g. `3-15` or `28-33,84-89`). The OFH timing, OFH TX/RX and DU-high threads are pinned inside it; at least three CPUs are needed.
    * - `ocudu.servers[n].dpdk.cpu_pinning`
      - (derived)
      - Optional overrides for the gNB thread pinning: `ofh_timing_cpu` (one CPU), `ofh_txrx_cpu` and `du_high_cpus` (CPU lists). Each must lie inside `isolated_cpus` and no two may share a CPU; anything left out is derived from `isolated_cpus`.
@@ -104,7 +104,7 @@ the list is not comprehensive.
      - unset (gateway of the UPF's core network)
      - Address pinged by `n3iwue-test`.
    * - `ims.helm.chart_version`
-     - `0.0.6`
+     - `0.0.7`
      - Version of the published `ims` chart (`oci://ghcr.io/opennetworkinglab/ims`); ignored when `ims.helm.local_charts` is `true`.
    * - `ims.mcc`, `ims.mnc`
      - `""`

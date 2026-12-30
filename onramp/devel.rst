@@ -391,7 +391,8 @@ The rendered configuration is generated from the template selected by
 ``ocudu.servers[N].gnb_conf`` in ``vars/main.yml``. If your code
 changes require new configuration parameters, add them to that
 template in OnRamp's ``deps/ocudu/roles/gNB/templates`` directory
-(or to a new template in that directory, selected via ``gnb_conf``)
+(or to a new template in that directory, with ``gnb_conf`` set to its
+path relative to the OnRamp directory)
 rather than editing the rendered file, which is overwritten on every
 ``ocudu-gnb-start``. By default the gNB logs to standard output, which
 is what ``docker logs`` shows; to enable more verbose logging or

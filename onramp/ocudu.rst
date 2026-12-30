@@ -58,20 +58,20 @@ section:
      servers:
        0:
          gnb_ip: "10.76.28.115"
-         gnb_conf: gnb_zmq.yaml
-         ue_conf: ue_zmq.conf
+         gnb_conf: deps/ocudu/roles/gNB/templates/gnb_zmq.yaml
+         ue_conf: deps/ocudu/roles/uEsimulator/templates/ue_zmq.conf
          dpdk:
            enabled: false
            hugepages: 2
            pf_iface: "enp81s0f3np3"
            du_mac_addr: "00:33:22:33:00:11"
            ru_mac_addr: "70:b3:d5:e1:5e:7e"
-           vf_bdf: ""
-           isolated_cpus: "3-23"
+           vf_bdf: "0000:51:19.0"
+           isolated_cpus: "3-15"
            # cpu_pinning:            # optional; derived from isolated_cpus when left out
            #   ofh_timing_cpu: 3
            #   ofh_txrx_cpu: "4"
-           #   du_high_cpus: "5-23"
+           #   du_high_cpus: "5-15"
 
 Variable ``simulation`` is set to ``true`` by default, causing OnRamp
 to deploy the simulated UE. When set to ``false``, the simulated UE
@@ -101,10 +101,12 @@ The ``network`` block of the ``ocudu`` section configures the gNB to
 run using the host network.
 
 The path names associated with variables ``gnb_conf`` and
-``ue_conf`` are OCUDU-specific configuration files. The defaults shown
-above are for simulation mode. The template directory also includes
-hardware-backed gNB configurations for UHD-connected USRPs, including
-``gnb_uhd_b210.yaml`` and ``gnb_uhd_x310.yaml``. For RU-based
+``ue_conf`` are OCUDU-specific configuration files. As in the other
+blueprints, give the full path relative to the OnRamp directory; a file
+name alone is not found. The defaults shown above are for simulation
+mode. The gNB template directory, ``deps/ocudu/roles/gNB/templates``,
+also includes hardware-backed configurations for UHD-connected USRPs,
+including ``gnb_uhd_b210.yaml`` and ``gnb_uhd_x310.yaml``. For RU-based
 deployments, set ``gnb_conf`` to an RU-capable OCUDU configuration
 file that matches your environment, such as
 ``gnb_dpdk_benetel.yaml`` for Benetel-based Open Fronthaul
@@ -118,11 +120,13 @@ fronthaul PF used to create VF 0, ``ru_mac_addr`` identifies the RU
 fronthaul port, ``du_mac_addr`` optionally overrides the VF MAC
 rendered into the gNB config, ``vf_bdf`` optionally overrides the
 auto-discovered VF PCI address, and ``isolated_cpus`` defines the CPUs
-reserved for the DPDK gNB process.
+reserved for the DPDK gNB process. The ``vf_bdf`` value shown above is
+specific to one host: replace it with the PCI address of your VF 0, or
+set it to ``""`` to have OnRamp discover the address.
 
 ``isolated_cpus`` is a Linux CPU list, the same syntax as the kernel's
 ``isolcpus=``: single CPUs and ranges joined by commas, such as
-``3-23`` or ``28-33,84-89`` (for example, the whole physical cores of
+``3-15`` or ``28-33,84-89`` (for example, the whole physical cores of
 one socket). The gNB container is confined to these CPUs, and three
 real-time thread roles are pinned inside them, in ascending CPU order:
 the Open Fronthaul timing thread, which busy-waits on a CPU of its
@@ -189,8 +193,9 @@ launch the UE; it also performs a basic end-to-end connectivity check.
 
 To deploy the OCUDU blueprint with a USRP and physical UE, set
 ``ocudu.simulation`` to ``false``, update ``ocudu.servers[0].gnb_conf``
-to point to the appropriate hardware-backed template (for example,
-``gnb_uhd_b210.yaml`` or ``gnb_uhd_x310.yaml``), and make sure the
+to the path of the appropriate hardware-backed template (for example,
+``deps/ocudu/roles/gNB/templates/gnb_uhd_b210.yaml`` or
+``deps/ocudu/roles/gNB/templates/gnb_uhd_x310.yaml``), and make sure the
 PLMN-related values in ``core.values_file``, the selected
 ``gnb_conf`` file, and the SIM cards you plan to use are consistent.
 Then run the following Make targets:
@@ -204,12 +209,13 @@ Then run the following Make targets:
 To deploy the OCUDU blueprint with radio units (RUs), also set
 ``ocudu.simulation`` to ``false`` and point ``ocudu.servers[0].gnb_conf``
 to an RU-capable OCUDU configuration file that matches your RU,
-fronthaul, and DPDK settings. This is the path used for split 7.2
-Open Fronthaul deployments, including the Benetel RU examples bundled
-with this branch. For DPDK-enabled nodes, also enable the per-node
-``dpdk`` block and set at least ``pf_iface``, ``ru_mac_addr``, and
-``isolated_cpus`` to match your host. Once that configuration is
-ready, prepare the host before starting the gNB:
+fronthaul, and DPDK settings (for example,
+``deps/ocudu/roles/gNB/templates/gnb_dpdk_benetel.yaml``). This is the
+path used for split 7.2 Open Fronthaul deployments, including the
+Benetel RU examples bundled with this branch. For DPDK-enabled nodes,
+also enable the per-node ``dpdk`` block and set at least ``pf_iface``,
+``ru_mac_addr``, and ``isolated_cpus`` to match your host. Once that
+configuration is ready, prepare the host before starting the gNB:
 
 .. code-block::
 

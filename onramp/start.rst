@@ -154,6 +154,13 @@ directory:
 
    $ ansible-galaxy collection install -r requirements.yml
 
+If that command fails because the Ansible Galaxy server is unavailable,
+install the same versions from GitHub instead (this requires ``git``):
+
+.. code-block::
+
+   $ ansible-galaxy collection install -r requirements-github.yml
+
 Taking a quick look at your ``aether-onramp`` directory, there are
 four things to note:
 
